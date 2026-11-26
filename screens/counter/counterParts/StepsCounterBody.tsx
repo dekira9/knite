@@ -13,6 +13,10 @@ type StepsCounterBodyProps = {
   tapHeight: number;
   onIncrement: () => void;
   onEdit: () => void;
+  /** i18n key of the edit link ("Edit stages" or "Edit sleeve sizes"). */
+  editLabelKey: string;
+  /** Opens the stitch chart; absent when the plan has no starting stitch count. */
+  onOpenChart?: () => void;
 };
 
 export function stageSummary(stage: StepsStage): string {
@@ -34,6 +38,8 @@ export function StepsCounterBody({
   tapHeight,
   onIncrement,
   onEdit,
+  editLabelKey,
+  onOpenChart,
 }: StepsCounterBodyProps) {
   const done = count >= plan.rows;
   const progress = Math.min(count / plan.rows, 1);
@@ -115,14 +121,27 @@ export function StepsCounterBody({
         </TouchableOpacity>
       ) : null}
 
-      <TouchableOpacity style={styles.prevPhaseLink} onPress={onEdit}>
-        <Text style={styles.prevPhaseText}>{i18n.t('stepsCounterEdit')}</Text>
-      </TouchableOpacity>
+      <View style={local.links}>
+        {onOpenChart ? (
+          <TouchableOpacity style={styles.prevPhaseLink} onPress={onOpenChart}>
+            <Text style={styles.prevPhaseText}>{i18n.t('shapeChartOpen')}</Text>
+          </TouchableOpacity>
+        ) : null}
+        <TouchableOpacity style={styles.prevPhaseLink} onPress={onEdit}>
+          <Text style={styles.prevPhaseText}>{i18n.t(editLabelKey)}</Text>
+        </TouchableOpacity>
+      </View>
     </>
   );
 }
 
 const local = StyleSheet.create({
+  links: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    columnGap: 24,
+  },
   card: {
     width: '100%',
     borderRadius: 12,

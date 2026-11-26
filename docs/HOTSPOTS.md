@@ -99,6 +99,8 @@ Grep the key in `translationKeys.ts`, edit **one** `export const` in the matchin
 | `screens/counter/ShapeCounterInput.tsx` | Route `ShapeCounterInput`: gauge + a, n, L, b, m, c input and live summary |
 | `screens/counter/ShapeCounterChart.tsx` | Route `ShapeCounterChart`: back/sleeve chart via `buildFlatChartModelFromCounts` + `RaglanSvgChart` |
 | `screens/counter/StepsCounterInput.tsx` | Route `StepsCounterInput`: name, start stitches, "first shaping on row 1" switch, stage cards (increase / decrease / straight) and live summary |
+| `screens/counter/SleeveCounterInput.tsx` | Route `SleeveCounterInput`: gauge, underarm stitches, cuff, length, straight parts, live plan; saves a `steps` counter with `sleeveSource` |
+| `screens/counter/StepsCounterChart.tsx` | Route `StepsCounterChart`: legend + `StepsSvgChart` (rows centred, increases `+` blue, decreases `\` `/` orange, current row tinted red) |
 | `screens/counter/counterParts/StepsCounterBody.tsx` | Steps counter body: stage, row of stage, shaping or plain row, repeat N of Z, stitches after |
 | `state/knitPlanProjectSync.ts` | Plan counter ↔ project: chart rows / stop, name (`counterDisplayName`), which list a counter belongs to (`isStandaloneCounter`), delete with project |
 | `screens/counter/listParts/CounterCard.tsx` | Counter card; `planProgressText` (phase + "Row N of M") reused by project cards and the planner strip |

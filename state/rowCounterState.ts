@@ -8,6 +8,7 @@ import {
 } from '@/utils/knitPlan';
 import { buildShapePlan, type ShapePlanSource } from '@/utils/shapePlan';
 import { buildStepsPlan, type StepsPlanSource } from '@/utils/stepsPlan';
+import type { SleevePlanSource } from '@/utils/sleevePlan';
 
 const ROW_COUNTERS_KEY = 'rowCounters';
 
@@ -45,6 +46,11 @@ const RowCounter = types.model('RowCounter', {
   /** Pattern stages of a `steps` counter; its row count is kept in `target`. */
   stepsSource: types.optional(
     types.maybeNull(types.frozen<StepsPlanSource>()),
+    null,
+  ),
+  /** Sleeve sizes a `steps` counter was built from (edited on `SleeveCounterInput`). */
+  sleeveSource: types.optional(
+    types.maybeNull(types.frozen<SleevePlanSource>()),
     null,
   ),
   projectId: types.optional(types.maybeNull(types.string), null),
@@ -129,6 +135,7 @@ const RowCounterState = types
         planSource?: KnitPlanSource | null;
         shapeSource?: ShapePlanSource | null;
         stepsSource?: StepsPlanSource | null;
+        sleeveSource?: SleevePlanSource | null;
         projectId?: string | null;
         phaseIndex?: number;
       }>,
@@ -250,7 +257,11 @@ const RowCounterState = types
       return true;
     },
     /** Starts a counter that follows pattern stages; null if the stages are invalid. */
-    startStepsCounter(name: string, source: StepsPlanSource): string | null {
+    startStepsCounter(
+      name: string,
+      source: StepsPlanSource,
+      sleeveSource: SleevePlanSource | null = null,
+    ): string | null {
       const result = buildStepsPlan(source);
       if (!result.ok) {
         return null;
@@ -267,18 +278,24 @@ const RowCounterState = types
         updatedAt: now,
         kind: 'steps',
         stepsSource: source,
+        sleeveSource,
       });
       void this.persistState();
       return id;
     },
     /** Replaces the stages of a steps counter, keeping the row in range. */
-    setStepsSource(id: string, source: StepsPlanSource): boolean {
+    setStepsSource(
+      id: string,
+      source: StepsPlanSource,
+      sleeveSource: SleevePlanSource | null = null,
+    ): boolean {
       const counter = self.counters.find((c) => c.id === id);
       const result = buildStepsPlan(source);
       if (!counter || counter.kind !== 'steps' || !result.ok) {
         return false;
       }
       counter.stepsSource = source;
+      counter.sleeveSource = sleeveSource;
       counter.target = result.plan.rows;
       counter.count = Math.min(counter.count, result.plan.rows);
       this.bumpUpdatedAt(counter);

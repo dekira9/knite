@@ -72,6 +72,8 @@ Grep the symbol or key first. Open **only** the files listed for your task.
 | Counter tab (standalone counters) | `navigation/CountersNavigator.tsx`, `screens/counter/CountersList.tsx` (`isStandaloneCounter`) |
 | Raglan counter by trapezoid drawing (back/front + sleeve) | `utils/shapePlan.ts`, `screens/counter/ShapeCounterInput.tsx`, `screens/counter/counterParts/ShapeCounterBody.tsx`, chart `screens/counter/ShapeCounterChart.tsx`, `state/rowCounterState.ts` (`startShapeCounter`, `setShapeSource`) |
 | Counter from pattern stages ("X sts every Y rows Z times") | `utils/stepsPlan.ts`, `screens/counter/StepsCounterInput.tsx`, `screens/counter/counterParts/StepsCounterBody.tsx`, `state/rowCounterState.ts` (`startStepsCounter`, `setStepsSource`, kind `steps`) |
+| Sleeve with decreases (underarm to cuff) | `utils/sleevePlan.ts` (builds steps stages), `screens/counter/SleeveCounterInput.tsx`, `screens/counter/counterParts/SleeveDiagram.tsx`, counter field `sleeveSource` in `state/rowCounterState.ts` |
+| Chart of a pattern / sleeve counter | `utils/stepsChart.ts` (row widths, shaping marks), `screens/counter/counterParts/StepsSvgChart.tsx`, route `screens/counter/StepsCounterChart.tsx` |
 | Row counter (standalone + knit-by-plan) | `state/rowCounterState.ts`, `utils/knitPlan.ts`, `screens/counter/Counter.tsx`, `screens/counter/counterParts/`; plan ↔ chart rows / stop sync: `state/knitPlanProjectSync.ts` |
 | Global reset | `state/reset.ts` |
 

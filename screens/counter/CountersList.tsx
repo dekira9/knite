@@ -85,6 +85,13 @@ export default observer(function CountersListScreen() {
         <Text style={styles.shapeButtonText}>{i18n.t('stepsCounterNew')}</Text>
       </TouchableOpacity>
 
+      <TouchableOpacity
+        style={styles.shapeButton}
+        onPress={() => navigation.navigate('SleeveCounterInput')}
+      >
+        <Text style={styles.shapeButtonText}>{i18n.t('sleeveCounterNew')}</Text>
+      </TouchableOpacity>
+
       <View style={styles.listSection}>
         {counters.length === 0 ? (
           <Text style={styles.emptyText}>{i18n.t('rowCountersEmpty')}</Text>

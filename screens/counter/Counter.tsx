@@ -400,8 +400,19 @@ export default observer(function CounterScreen() {
             rowInfo={stepsRowInfo}
             tapHeight={tapHeight}
             onIncrement={handleIncrement}
+            onOpenChart={
+              stepsPlan.startStitches != null
+                ? () => navigation.navigate('StepsCounterChart', { counterId })
+                : undefined
+            }
+            editLabelKey={
+              counter.sleeveSource ? 'sleeveCounterEdit' : 'stepsCounterEdit'
+            }
             onEdit={() =>
-              navigation.navigate('StepsCounterInput', { counterId })
+              navigation.navigate(
+                counter.sleeveSource ? 'SleeveCounterInput' : 'StepsCounterInput',
+                { counterId },
+              )
             }
           />
         ) : (
