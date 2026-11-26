@@ -92,9 +92,14 @@ Grep the key in `translationKeys.ts`, edit **one** `export const` in the matchin
 
 | File | Role |
 |------|------|
-| `state/rowCounterState.ts` | MST store; AsyncStorage key `rowCounters`; plan counters (`kind: 'plan'`) |
+| `state/rowCounterState.ts` | MST store; AsyncStorage key `rowCounters`; plan counters (`kind: 'plan'`), drawing counters (`kind: 'shape'`, `shapeSource`, R kept in `target`) |
 | `utils/knitPlan.ts` | Pure knit-by-plan engine (`buildKnitPlanSource`, row info, checkpoints) |
-| `screens/counter/counterParts/` | Plan-mode counter UI (`PlanRowHint`, `PlanCheckpointCard`, …) |
+| `screens/counter/counterParts/` | Plan-mode counter UI (`PlanRowHint`, `PlanCheckpointCard`, …); drawing counter `ShapeCounterBody`, `ShapeDiagram` |
+| `utils/shapePlan.ts` | Raglan by trapezoid drawing: h = √(L² − ((n − a)/2)²), R = h·ρ1/span, increases spread over R rows (`buildShapePlan`, `getShapeRowInfo`) |
+| `screens/counter/ShapeCounterInput.tsx` | Route `ShapeCounterInput`: gauge + a, n, L, b, m, c input and live summary |
+| `screens/counter/ShapeCounterChart.tsx` | Route `ShapeCounterChart`: back/sleeve chart via `buildFlatChartModelFromCounts` + `RaglanSvgChart` |
+| `state/knitPlanProjectSync.ts` | Plan counter ↔ project: chart rows / stop, name (`counterDisplayName`), which list a counter belongs to (`isStandaloneCounter`), delete with project |
+| `screens/counter/listParts/CounterCard.tsx` | Counter card; `planProgressText` (phase + "Row N of M") reused by project cards and the planner strip |
 
 ## Raglan calculation core
 

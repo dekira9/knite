@@ -100,6 +100,8 @@ export type KnitPlanIntroInput = {
   style?: string;
   usedIncreaseType?: string[];
   usedIncreaseTypeV?: string[];
+  selectedIncreaseType?: string;
+  selectedIncreaseTypeV?: string;
   NRrez: number;
   SFrontO: number;
   Sa: number;
@@ -144,6 +146,17 @@ export type KnitPlanIntroInput = {
   RowPribRVz: number;
   SV: number;
 };
+
+/** The knitter's chosen scheme when it is still one of the calculated ones, else the first. */
+export function pickIncreaseType(
+  usedTypes: readonly string[] | undefined,
+  selected: string | undefined,
+): string {
+  if (!Array.isArray(usedTypes) || usedTypes.length === 0) {
+    return '';
+  }
+  return selected && usedTypes.includes(selected) ? selected : usedTypes[0];
+}
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
@@ -213,10 +226,10 @@ export function buildKnitPlanSource(intro: KnitPlanIntroInput): KnitPlanSource |
     return null;
   }
 
-  const usedTypes =
-    style === 'v-neck' ? intro.usedIncreaseTypeV : intro.usedIncreaseType;
   const selectedIncreaseType =
-    Array.isArray(usedTypes) && usedTypes.length > 0 ? usedTypes[0] : '';
+    style === 'v-neck'
+      ? pickIncreaseType(intro.usedIncreaseTypeV, intro.selectedIncreaseTypeV)
+      : pickIncreaseType(intro.usedIncreaseType, intro.selectedIncreaseType);
   if (!selectedIncreaseType) {
     return null;
   }

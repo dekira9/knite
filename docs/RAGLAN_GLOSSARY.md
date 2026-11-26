@@ -101,6 +101,7 @@ Pattern **`1xN`**: one stitch increased every N rows.
 | `prib_1x1_f` … `PRib_1x3_f` (+ `V`) | stitch counts for classification | stitches |
 | `usedIncreaseType` / `usedIncreaseTypeV` | detected schemes | e.g. `['1x2, 1x4']` |
 | `usedIncreaseTypeString` / `…V` | same, comma-separated | display |
+| `selectedIncreaseType` / `…V` | scheme the knitter picked on the charts (one of `usedIncreaseType`; empty = first) | knit-by-plan counter `raglanIncreases`, all charts |
 
 ---
 

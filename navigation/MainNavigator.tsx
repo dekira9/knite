@@ -4,6 +4,7 @@ import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import type { NavigationProp, ParamListBase } from '@react-navigation/native';
 import { View, Text } from 'react-native';
 import { Image } from 'expo-image';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { observer } from 'mobx-react-lite';
 import { HapticTab } from '../components/HapticTab';
 import KnittingChartsPickerModal, {
@@ -12,6 +13,7 @@ import KnittingChartsPickerModal, {
 import { Colors } from '../constants/Colors';
 import { useColorScheme } from '../hooks/useColorScheme';
 import StylesNavigator from './StylesNavigator';
+import CountersNavigator from './CountersNavigator';
 import SettingsScreen from '@/screens/settings';
 import introState from '@/state/introState';
 import {
@@ -21,6 +23,7 @@ import {
 import { useMyProjectsTabActive } from './myProjectsTabActive';
 import i18n from '@/utils/translations';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { track } from '@/utils/analytics';
 
 const Tab = createBottomTabNavigator();
 
@@ -33,7 +36,15 @@ const tabLabelTextStyle = {
   fontSize: 10,
   textAlign: 'center' as const,
   includeFontPadding: false,
+  // The tab item pads its content; with six tabs "Параметры" needs that room too.
+  marginHorizontal: -8,
 };
+
+/**
+ * Six tabs share the width on result screens; with a large system font the labels
+ * would be cut ("Параме…"), so they grow at most this much with the font setting.
+ */
+const TAB_LABEL_MAX_FONT_SCALE = 1;
 
 function PlaceholderScreen() {
   return <View />;
@@ -83,6 +94,7 @@ function StylesTabLabel({ color }: { color: string }) {
         ...tabLabelTextStyle,
       }}
       numberOfLines={1}
+      maxFontSizeMultiplier={TAB_LABEL_MAX_FONT_SCALE}
     >
       {i18n.t('styles')}
     </Text>
@@ -124,6 +136,7 @@ function ChartsTabLabel() {
         ...tabLabelTextStyle,
       }}
       numberOfLines={1}
+      maxFontSizeMultiplier={TAB_LABEL_MAX_FONT_SCALE}
     >
       {i18n.t('tabCharts')}
     </Text>
@@ -162,6 +175,7 @@ function MyProjectsTabLabel() {
         ...tabLabelTextStyle,
       }}
       numberOfLines={1}
+      maxFontSizeMultiplier={TAB_LABEL_MAX_FONT_SCALE}
     >
       {i18n.t('tabProjects')}
     </Text>
@@ -177,6 +191,35 @@ function RegionTabIcon({ color, size }: { color: string; size?: number }) {
       contentFit="contain"
       tintColor={color}
     />
+  );
+}
+
+function CounterTabIcon({ color, size }: { color: string; size?: number }) {
+  // Same box as the PNG tab icons, so it stands as tall as they do; the glyph
+  // sits inside the box (a bare font icon gets its top clipped by the tab slot).
+  const dim = tabIconDim(size);
+  return (
+    <View style={{ width: dim, height: dim, alignItems: 'center', justifyContent: 'center' }}>
+      <MaterialCommunityIcons
+        name="counter"
+        size={dim - 4}
+        color={color}
+        style={{ lineHeight: dim - 4 }}
+      />
+    </View>
+  );
+}
+
+/** Plain tab label, the same font as the custom Styles / Projects / Charts labels. */
+function TabLabel({ color, text }: { color: string; text: string }) {
+  return (
+    <Text
+      style={{ color, ...tabLabelTextStyle }}
+      numberOfLines={1}
+      maxFontSizeMultiplier={TAB_LABEL_MAX_FONT_SCALE}
+    >
+      {text}
+    </Text>
   );
 }
 
@@ -271,6 +314,22 @@ export default observer(function MainNavigator() {
           }}
         />
         <Tab.Screen
+          name="RowCounters"
+          component={CountersNavigator}
+          listeners={{
+            tabPress: () => track('counter_list_opened', { source: 'tab' }),
+          }}
+          options={{
+            title: i18n.t('tabCounter'),
+            tabBarLabel: ({ color }) => (
+              <TabLabel color={color} text={i18n.t('tabCounter')} />
+            ),
+            tabBarIcon: ({ color, size }) => (
+              <CounterTabIcon color={color} size={size} />
+            ),
+          }}
+        />
+        <Tab.Screen
           name="EditParameters"
           component={PlaceholderScreen}
           listeners={({ navigation }) => ({
@@ -288,17 +347,7 @@ export default observer(function MainNavigator() {
           options={{
             title: i18n.t('tabParameters'),
             tabBarLabel: ({ color }) => (
-              <Text
-                style={{
-                  color,
-                  ...tabLabelTextStyle,
-                }}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.65}
-              >
-                {i18n.t('tabParameters')}
-              </Text>
+              <TabLabel color={color} text={i18n.t('tabParameters')} />
             ),
             tabBarIcon: ({ color, size }) => (
               <ParametersTabIcon color={color} size={size} />
@@ -332,6 +381,9 @@ export default observer(function MainNavigator() {
           component={SettingsScreen}
           options={{
             title: i18n.t('tabRegion'),
+            tabBarLabel: ({ color }) => (
+              <TabLabel color={color} text={i18n.t('tabRegion')} />
+            ),
             tabBarIcon: ({ color, size }) => (
               <RegionTabIcon color={color} size={size} />
             ),

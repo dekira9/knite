@@ -8,51 +8,32 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import {
+  useNavigation,
+  useFocusEffect,
+  NavigationProp,
+  ParamListBase,
+} from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import i18n from '@/utils/translations';
 import introState from '@/state/introState';
+import rowCounterState from '@/state/rowCounterState';
+import { deleteProjectWithCounter } from '@/state/knitPlanProjectSync';
+import { planProgressText } from '@/screens/counter/listParts/CounterCard';
 import { observer } from 'mobx-react-lite';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/Colors';
 import { setMyProjectsTabActive } from '@/navigation/myProjectsTabActive';
 import { track } from '@/utils/analytics';
-
-type ProjectState = {
-  style?: string;
-  chestCircumference?: string;
-  garmentFitFor?: string;
-  usesSampleMeasurements?: boolean;
-  introFinished?: boolean;
-  projectName?: string;
-  lastChartStoppedId?: string | null;
-  lastChartStoppedRow?: number;
-  lastChartStoppedStitches?: number;
-};
-
-function projectMetaLabel(state: ProjectState) {
-  const styleLabel =
-    state.style === 'v-neck' ? i18n.t('vNeck') : i18n.t('regularCollar');
-  const genderLabel =
-    state.garmentFitFor === 'men'
-      ? i18n.t('garmentFitForMen')
-      : i18n.t('garmentFitForWomen');
-  const chest = state.chestCircumference ?? '';
-  const base = `${styleLabel} · ${genderLabel}`;
-  return chest ? `${base} · ${chest} cm` : base;
-}
-
-function stopPlaceFromChartId(chartId?: string | null) {
-  if (!chartId) return null;
-  if (chartId.startsWith('ribbing')) return i18n.t('collar');
-  if (chartId.startsWith('back')) return i18n.t('back');
-  if (chartId.startsWith('front')) return i18n.t('front');
-  if (chartId.startsWith('sleeve')) return i18n.t('sleeve');
-  return chartId;
-}
+import {
+  openSavedProject,
+  projectMetaLabel,
+  projectStopText,
+  type SavedProjectState,
+} from './savedProjectActions';
 
 export default observer(function MyProjects() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const insets = useSafeAreaInsets();
   const [projectNameDrafts, setProjectNameDrafts] = React.useState<
     Record<string, string>
@@ -68,36 +49,25 @@ export default observer(function MyProjects() {
   const beginNewProject = () => {
     introState.prepareStyleChoice('custom');
     track('flow_started', { mode: 'custom', source: 'projects' });
-    (navigation as any).navigate('ChooseStyle');
+    navigation.navigate('ChooseStyle');
   };
 
-  const handleOpenProject = (id: string) => {
-    const project = introState.savedProjects.find((p) => p.id === id);
-    const state = project?.state as ProjectState | undefined;
-    track('project_opened', {
-      style: state?.style === 'v-neck' ? 'v-neck' : 'regular',
-      finished: Boolean(state?.introFinished),
-    });
-    introState.restoreProject(id);
-    if (state?.introFinished) {
-      (navigation as any).navigate('Result');
-    } else {
-      (navigation as any).navigate('Input', {
-        screen: 'Head',
-        params: { returnTo: 'MyProjects' },
-      });
-    }
-  };
+  const handleOpenProject = (id: string) =>
+    openSavedProject(navigation, id, 'MyProjects');
 
   const handleDeleteProject = (id: string) => {
-    Alert.alert(i18n.t('deleteProject'), i18n.t('deleteProjectConfirm'), [
+    const hasCounter = rowCounterState.findPlanCounterByProject(id) != null;
+    const message = hasCounter
+      ? i18n.t('deleteProjectWithCounterConfirm')
+      : i18n.t('deleteProjectConfirm');
+    Alert.alert(i18n.t('deleteProject'), message, [
       { text: i18n.t('cancel'), style: 'cancel' },
       {
         text: i18n.t('deleteProject'),
         style: 'destructive',
         onPress: () => {
-          introState.deleteProject(id);
-          track('project_deleted');
+          deleteProjectWithCounter(id);
+          track('project_deleted', { with_counter: hasCounter });
         },
       },
     ]);
@@ -124,19 +94,14 @@ export default observer(function MyProjects() {
           <Text style={styles.emptyProjects}>{i18n.t('emptyProjects')}</Text>
         ) : (
           introState.savedProjects.map((project) => {
-            const state = project.state as ProjectState;
+            const state = project.state as SavedProjectState;
             const draftValue = projectNameDrafts[project.id];
             const projectNameValue =
               draftValue !== undefined ? draftValue : state.projectName ?? '';
-            const stopPlace = stopPlaceFromChartId(state.lastChartStoppedId);
-            const hasStop =
-              !!state.lastChartStoppedId &&
-              !!stopPlace &&
-              typeof state.lastChartStoppedRow === 'number' &&
-              state.lastChartStoppedRow >= 1;
-            const stopText = hasStop
-              ? `${i18n.t('stop')}: ${stopPlace}, ${state.lastChartStoppedRow} ${i18n.t('rows')}`
-              : null;
+            const planCounter = rowCounterState.findPlanCounterByProject(project.id);
+            const planProgress = planCounter ? planProgressText(planCounter.id) : null;
+            // The plan counter already shows the row; the chart stop would repeat it.
+            const stopText = planCounter ? null : projectStopText(state);
             return (
               <View key={project.id} style={styles.savedProjectRow}>
                 <View style={styles.savedProjectButton}>
@@ -172,6 +137,33 @@ export default observer(function MyProjects() {
                       <Text style={styles.savedProjectStopText}>{stopText}</Text>
                     ) : null}
                   </TouchableOpacity>
+
+                  {planCounter ? (
+                    <TouchableOpacity
+                      style={styles.continueButton}
+                      onPress={() => {
+                        track('continue_knitting_tapped', { source: 'project_card' });
+                        navigation.navigate('Counter', { counterId: planCounter.id });
+                      }}
+                      accessibilityRole="button"
+                    >
+                      {planProgress ? (
+                        <Text
+                          style={styles.continueProgress}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.75}
+                        >
+                          {planProgress.title
+                            ? `${planProgress.title} · ${planProgress.rowLabel}`
+                            : planProgress.rowLabel}
+                        </Text>
+                      ) : null}
+                      <Text style={styles.continueButtonText}>
+                        {i18n.t('homeContinueKnitting')}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
                 <TouchableOpacity
                   style={styles.deleteProjectButton}
@@ -273,6 +265,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     color: '#555',
+  },
+  continueButton: {
+    marginTop: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: Colors.light.tint,
+    alignItems: 'center',
+  },
+  continueProgress: {
+    fontSize: 13,
+    color: '#fff',
+    opacity: 0.9,
+    marginBottom: 2,
+  },
+  continueButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#fff',
   },
   savedProjectStopText: {
     marginTop: 4,

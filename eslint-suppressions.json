@@ -24,11 +24,6 @@
       "count": 2
     }
   },
-  "screens/styles/MyProjects.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    }
-  },
   "screens/styles/input/chest.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1

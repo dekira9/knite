@@ -8,8 +8,8 @@ Find files through the docs, not by browsing: `docs/TASK_ROUTER.md` (task → fi
 
 | Area | Path |
 |------|------|
-| Navigators | `navigation/*.tsx` (App → Onboarding or Main → StylesNavigator → Input / Result / Raglan) |
-| Screens | `screens/styles/` (input wizard, `input/result/`, `raglan/` charts), `screens/onboarding/`, `screens/counter/` (row counter: `Counters` / `Counter` routes in StylesNavigator) |
+| Navigators | `navigation/*.tsx` (App → Onboarding or Main tabs → StylesNavigator → Input / Result / Raglan; Counter tab → CountersNavigator) |
+| Screens | `screens/styles/` (main screen `styles.tsx` = route `StylesHome`: planner + "continue knitting", `MyProjects.tsx` with each sweater's plan counter, input wizard, `input/result/`, `raglan/` charts), `screens/onboarding/`, `screens/counter/` (row counter: Counter tab = `CountersNavigator` with `Counters` (standalone counters only) / `Counter` / `ShapeCounterInput` + `ShapeCounterChart` (raglan counter by trapezoid drawing, math in `utils/shapePlan.ts`); a sweater's plan counter opens as `Counter` in StylesNavigator) |
 | State | `state/introState.ts` (MST, persisted), `state/onboardingState.ts` (language, units), `state/rowCounterState.ts` (row counters), typed access `state/raglanSelectors.ts` |
 | Raglan math | `utils/raglan/` (shared with Supabase edge `calculate-raglan`; device calls it via `utils/calculateRaglanCoreRemote.ts`); UI row helpers `screens/styles/input/result/helpers.ts` |
 | i18n | `utils/i18n/strings/` — edit only through `yarn i18n get|add|set` |

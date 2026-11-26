@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { observer } from 'mobx-react-lite';
 import i18n from '@/utils/translations';
 import rowCounterState from '@/state/rowCounterState';
+import { counterDisplayName } from '@/state/knitPlanProjectSync';
 import {
   KNIT_PLAN_PHASE_TITLE_KEYS,
   type KnitPlanPhaseId,
@@ -14,7 +15,8 @@ export type CounterCardData = {
   name: string;
   count: number;
   target: number | null;
-  kind: 'simple' | 'plan';
+  kind: 'simple' | 'plan' | 'shape';
+  projectId?: string | null;
 };
 
 type CounterCardProps = {
@@ -39,14 +41,10 @@ export const CounterCard = observer(function CounterCard({
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} accessibilityRole="button">
       <Text style={styles.cardName} numberOfLines={1}>
-        {counter.name}
+        {counterDisplayName(counter)}
       </Text>
       {isPlan ? (
-        <PlanSummary
-          phaseId={progress.phaseId}
-          rowsDone={progress.rowsDone}
-          totalRows={progress.totalRows}
-        />
+        <PlanSummary counterId={counter.id} />
       ) : (
         <View style={styles.countRow}>
           <Text style={styles.cardCount}>{counter.count}</Text>
@@ -61,34 +59,48 @@ export const CounterCard = observer(function CounterCard({
   );
 });
 
-function PlanSummary({
-  phaseId,
-  rowsDone,
-  totalRows,
-}: {
-  phaseId: KnitPlanPhaseId | null;
-  rowsDone: number;
-  totalRows: number | null;
-}) {
-  const title = phaseTitle(phaseId);
+/**
+ * Phase title + "Row 24 of 58" for a plan counter, matching the counter
+ * screen (the row about to be knitted), or null for a simple counter.
+ */
+export function planProgressText(counterId: string): {
+  title: string | null;
+  rowLabel: string;
+  ratio: number;
+} | null {
+  const progress = rowCounterState.progressFor(counterId);
+  if (progress?.kind !== 'plan') {
+    return null;
+  }
+  const { rowsDone, totalRows } = progress;
   const ratio =
     totalRows != null && totalRows > 0
       ? Math.min(1, Math.max(0, rowsDone / totalRows))
       : 0;
   const rowLabel =
     totalRows == null
-      ? String(rowsDone)
-      : i18n.t('knitPlanRowOf', { row: rowsDone, total: totalRows });
+      ? String(rowsDone + 1)
+      : i18n.t('knitPlanRowOf', {
+          row: totalRows > 0 ? Math.min(rowsDone + 1, totalRows) : rowsDone + 1,
+          total: totalRows,
+        });
+  return { title: phaseTitle(progress.phaseId), rowLabel, ratio };
+}
 
+function PlanSummary({ counterId }: { counterId: string }) {
+  const text = planProgressText(counterId);
+  if (!text) {
+    return null;
+  }
   return (
     <View>
       <View style={styles.badge}>
         <Text style={styles.badgeText}>{i18n.t('knitPlanBadge')}</Text>
       </View>
-      {title != null ? <Text style={styles.phaseTitle}>{title}</Text> : null}
-      <Text style={styles.rowLabel}>{rowLabel}</Text>
+      {text.title != null ? <Text style={styles.phaseTitle}>{text.title}</Text> : null}
+      <Text style={styles.rowLabel}>{text.rowLabel}</Text>
       <View style={styles.progressTrack}>
-        <View style={[styles.progressFill, { width: `${Math.round(ratio * 100)}%` }]} />
+        <View style={[styles.progressFill, { width: `${Math.round(text.ratio * 100)}%` }]} />
       </View>
     </View>
   );

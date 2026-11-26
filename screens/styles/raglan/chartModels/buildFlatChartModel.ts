@@ -62,3 +62,45 @@ export function buildFlatChartModel(
     rightRows: buildIncreaseSideRows(nhFront, increaseRows, 'right'),
   };
 }
+
+function buildCountSideRows(
+  increasesPerRow: number[],
+  side: 'left' | 'right',
+): ChartCell[][] {
+  const rows: ChartCell[][] = [];
+  let width = 0;
+  for (const added of increasesPerRow) {
+    width += added;
+    const row: ChartCell[] = [];
+    for (let j = 0; j < width; j++) {
+      // Like buildIncreaseSideRows: symbols on the cells next to the body.
+      const isNew = added > 0 && (side === 'left' ? j >= width - added : j < added);
+      row.push({
+        kind: added > 0 ? 'increase' : 'increasePad',
+        ...(isNew ? { symbol: side === 'left' ? SYMBOL_LEFT : SYMBOL_RIGHT } : {}),
+      });
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+/**
+ * Same chart as `buildFlatChartModel`, but each knitting row may add several
+ * stitches per side (`increasesPerRow[i]` for row i + 1), e.g. the drawing counter.
+ */
+export function buildFlatChartModelFromCounts(
+  stitchCount: number,
+  increasesPerRow: number[],
+  highlightedRow: number,
+): FlatChartModel {
+  const nhFront = increasesPerRow.length;
+  return {
+    nhFront,
+    stitchCount,
+    highlightedRow,
+    bodyRows: buildBodyRows(stitchCount, nhFront),
+    leftRows: buildCountSideRows(increasesPerRow, 'left'),
+    rightRows: buildCountSideRows(increasesPerRow, 'right'),
+  };
+}

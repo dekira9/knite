@@ -6,6 +6,7 @@ import {
   buildKnitPlanSource,
   getKnitPlanRowInfo,
   getNeckbandStitches,
+  pickIncreaseType,
   type KnitPlanIntroInput,
 } from '@/utils/knitPlan';
 
@@ -83,6 +84,50 @@ describe('knitPlan (regular, golden sample)', () => {
     expect(getNeckbandStitches(source!)).toBe(
       golden.K * 4 + 2 * golden.SFrontO + 2 * golden.Sa,
     );
+  });
+});
+
+describe('knitPlan selected increase scheme', () => {
+  const [first, second] = golden.usedIncreaseType;
+
+  it('golden sample offers two schemes', () => {
+    expect(second).toBeDefined();
+  });
+
+  it('defaults to the first scheme', () => {
+    expect(buildKnitPlanSource(goldenAsIntro())!.selectedIncreaseType).toBe(first);
+  });
+
+  it('follows the scheme picked on the charts', () => {
+    const base = buildKnitPlanSource(goldenAsIntro())!;
+    const picked = buildKnitPlanSource({
+      ...goldenAsIntro(),
+      selectedIncreaseType: second,
+    })!;
+    expect(picked.selectedIncreaseType).toBe(second);
+    expect(picked.increaseRows).not.toEqual(base.increaseRows);
+    const lastIncrease = picked.increaseRows[picked.increaseRows.length - 1];
+    expect(
+      getKnitPlanRowInfo(picked, 1, lastIncrease).isIncreaseRow,
+    ).toBe(true);
+  });
+
+  it('ignores a pick that is not among the calculated schemes', () => {
+    expect(pickIncreaseType([first, second], '1x1')).toBe(first);
+    expect(pickIncreaseType([], second)).toBe('');
+    expect(pickIncreaseType(undefined, second)).toBe('');
+  });
+
+  it('v-neck reads its own choice', () => {
+    const typesV = golden.usedIncreaseTypeV;
+    const pickV = typesV[typesV.length - 1];
+    const v = buildKnitPlanSource({
+      ...goldenAsIntro(),
+      style: 'v-neck',
+      selectedIncreaseType: 'not used',
+      selectedIncreaseTypeV: pickV,
+    });
+    expect(v?.selectedIncreaseType).toBe(pickV);
   });
 });
 

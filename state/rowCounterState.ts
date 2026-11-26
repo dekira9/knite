@@ -6,6 +6,7 @@ import {
   type KnitPlanPhaseId,
   type KnitPlanSource,
 } from '@/utils/knitPlan';
+import { buildShapePlan, type ShapePlanSource } from '@/utils/shapePlan';
 
 const ROW_COUNTERS_KEY = 'rowCounters';
 
@@ -30,13 +31,20 @@ const RowCounter = types.model('RowCounter', {
   note: types.optional(types.string, ''),
   createdAt: types.number,
   updatedAt: types.number,
-  kind: types.optional(types.enumeration(['simple', 'plan']), 'simple'),
+  kind: types.optional(types.enumeration(['simple', 'plan', 'shape']), 'simple'),
   planSource: types.optional(
     types.maybeNull(types.frozen<KnitPlanSource>()),
     null,
   ),
+  /** Trapezoid drawing of a `shape` counter; its row count R is kept in `target`. */
+  shapeSource: types.optional(
+    types.maybeNull(types.frozen<ShapePlanSource>()),
+    null,
+  ),
   projectId: types.optional(types.maybeNull(types.string), null),
   phaseIndex: types.optional(types.number, 0),
+  /** Last project stop (`chartId:row`) this plan counter already applied or wrote. */
+  syncedStopKey: types.optional(types.maybeNull(types.string), null),
 });
 
 const RowCounterState = types
@@ -111,8 +119,9 @@ const RowCounterState = types
         note?: string;
         createdAt: number;
         updatedAt: number;
-        kind?: 'simple' | 'plan';
+        kind?: 'simple' | 'plan' | 'shape';
         planSource?: KnitPlanSource | null;
+        shapeSource?: ShapePlanSource | null;
         projectId?: string | null;
         phaseIndex?: number;
       }>,
@@ -197,9 +206,52 @@ const RowCounterState = types
       void this.persistState();
       return id;
     },
+    /** Starts a counter that follows a back/sleeve trapezoid drawing; null if the drawing is invalid. */
+    startShapeCounter(name: string, source: ShapePlanSource): string | null {
+      const result = buildShapePlan(source);
+      if (!result.ok) {
+        return null;
+      }
+      const now = Date.now();
+      const id = newCounterId();
+      self.counters.push({
+        id,
+        name,
+        count: 0,
+        target: result.plan.rows,
+        note: '',
+        createdAt: now,
+        updatedAt: now,
+        kind: 'shape',
+        shapeSource: source,
+      });
+      void this.persistState();
+      return id;
+    },
+    /** Replaces the drawing of a shape counter, keeping the row in range. */
+    setShapeSource(id: string, source: ShapePlanSource): boolean {
+      const counter = self.counters.find((c) => c.id === id);
+      const result = buildShapePlan(source);
+      if (!counter || counter.kind !== 'shape' || !result.ok) {
+        return false;
+      }
+      counter.shapeSource = source;
+      counter.target = result.plan.rows;
+      counter.count = Math.min(counter.count, result.plan.rows);
+      this.bumpUpdatedAt(counter);
+      void this.persistState();
+      return true;
+    },
     increment(id: string) {
       const counter = self.counters.find((c) => c.id === id);
       if (!counter) {
+        return;
+      }
+      if (
+        counter.kind === 'shape' &&
+        counter.target != null &&
+        counter.count >= counter.target
+      ) {
         return;
       }
       if (counter.kind === 'plan') {
@@ -274,7 +326,7 @@ const RowCounterState = types
         return;
       }
       const counter = self.counters.find((c) => c.id === id);
-      if (!counter || counter.kind === 'plan') {
+      if (!counter || counter.kind !== 'simple') {
         return;
       }
       counter.target = target;
@@ -288,6 +340,44 @@ const RowCounterState = types
       }
       counter.note = note;
       this.bumpUpdatedAt(counter);
+      void this.persistState();
+    },
+    /** Replaces the plan snapshot with a fresh calculation, keeping the position in range. */
+    setPlanSource(id: string, source: KnitPlanSource) {
+      const counter = self.counters.find((c) => c.id === id);
+      if (!counter || counter.kind !== 'plan') {
+        return;
+      }
+      counter.planSource = source;
+      const plan = buildKnitPlan(source);
+      counter.phaseIndex = Math.min(counter.phaseIndex, plan.phases.length - 1);
+      const rows = plan.phases[counter.phaseIndex]?.rows;
+      if (rows != null && counter.count > rows) {
+        counter.count = rows;
+      }
+      void this.persistState();
+    },
+    /** Moves a plan counter to a phase and row (e.g. a stop saved on a chart). */
+    setPlanPosition(id: string, phaseIndex: number, count: number) {
+      const counter = self.counters.find((c) => c.id === id);
+      if (!counter || counter.kind !== 'plan' || counter.planSource == null) {
+        return;
+      }
+      const plan = buildKnitPlan(counter.planSource);
+      const index = Math.min(Math.max(phaseIndex, 0), plan.phases.length - 1);
+      const rows = plan.phases[index]?.rows;
+      const safe = Math.max(0, Math.floor(count));
+      counter.phaseIndex = index;
+      counter.count = rows != null ? Math.min(safe, rows) : safe;
+      this.bumpUpdatedAt(counter);
+      void this.persistState();
+    },
+    setSyncedStopKey(id: string, key: string | null) {
+      const counter = self.counters.find((c) => c.id === id);
+      if (!counter || counter.syncedStopKey === key) {
+        return;
+      }
+      counter.syncedStopKey = key;
       void this.persistState();
     },
     removeCounter(id: string) {

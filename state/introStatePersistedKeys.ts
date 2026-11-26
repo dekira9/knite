@@ -70,6 +70,8 @@ export const INTRO_STATE_PERSISTED_KEYS = [
   'usedIncreaseTypeV',
   'usedIncreaseTypeString',
   'usedIncreaseTypeStringV',
+  'selectedIncreaseType',
+  'selectedIncreaseTypeV',
   'fit',
   'SFit',
   'SOgr',
@@ -158,6 +160,8 @@ export type IntroStatePersistedKey = (typeof INTRO_STATE_PERSISTED_KEYS)[number]
 const PROJECT_DEDUP_EXCLUDED_KEYS = new Set<IntroStatePersistedKey>([
   'chartHighlightedRows',
   'introFinished',
+  'selectedIncreaseType',
+  'selectedIncreaseTypeV',
 ]);
 
 export function pickProjectDedupState(self: Record<string, unknown>): Record<string, unknown> {
@@ -228,6 +232,11 @@ export function applyPersistedIntroState(
       self.SRostokV =
         state.SRostokV ??
         (Number(state.SFrontV) + 2 * Number(state.SfxV) + 2 * Number(state.SKfrontV));
+      continue;
+    }
+    if (key === 'selectedIncreaseType' || key === 'selectedIncreaseTypeV') {
+      // Older projects have no choice yet: reset instead of keeping the previous project's.
+      self[key] = typeof state[key] === 'string' ? state[key] : '';
       continue;
     }
     if (key === 'positionsWithIsV' || key === 'positionsWithIsPlusOneV') {

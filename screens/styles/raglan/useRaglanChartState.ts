@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import introState from '@/state/introState';
+import { pickIncreaseType } from '@/utils/knitPlan';
 import type { RaglanChartId } from './chartIds';
 
 export function useRaglanChartState(
@@ -7,7 +8,14 @@ export function useRaglanChartState(
   nhFront: number,
   usedIncreaseTypes: string[] | undefined,
 ) {
-  const [selectedIncreaseType, setSelectedIncreaseType] = useState(usedIncreaseTypes?.[0] || '');
+  const [selectedIncreaseType, setSelectedIncreaseTypeLocal] = useState(() =>
+    pickIncreaseType(
+      usedIncreaseTypes,
+      introState.style === 'v-neck'
+        ? introState.selectedIncreaseTypeV
+        : introState.selectedIncreaseType,
+    ),
+  );
   const [isDetailsExpanded, setIsDetailsExpanded] = useState(false);
 
   const highlightedRow = introState.getChartHighlightedRow(chartId, nhFront);
@@ -19,6 +27,14 @@ export function useRaglanChartState(
 
   const highlightPreviousRow = () => {
     introState.setChartHighlightedRow(chartId, (highlightedRow - 1 + nhFront) % nhFront);
+  };
+
+  /** Local pick + shared choice: other charts and the knit-by-plan counter follow it. */
+  const setSelectedIncreaseType = (type: string) => {
+    setSelectedIncreaseTypeLocal(type);
+    if (type) {
+      introState.setSelectedIncreaseType(type);
+    }
   };
 
   const handleIncreaseTypePress = (type: string) => {

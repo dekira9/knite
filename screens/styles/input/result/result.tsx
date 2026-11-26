@@ -8,28 +8,17 @@ import { observer } from 'mobx-react-lite';
 import i18n from '@/utils/translations';
 import introState from '@/state/introState';
 import rowCounterState from '@/state/rowCounterState';
+import { savedProjectName } from '@/state/knitPlanProjectSync';
 import { buildKnitPlanSource } from '@/utils/knitPlan';
 import { Colors } from '@/constants/Colors';
 import { track } from '@/utils/analytics';
 import RegularResult from './RegularResult';
 import VNeckResult from './VNeckResult';
 
-function readSavedProjectName(state: unknown): string {
-  if (typeof state !== 'object' || state === null || !('projectName' in state)) {
-    return '';
-  }
-  const value = state.projectName;
-  return typeof value === 'string' ? value.trim() : '';
-}
-
 function projectDisplayName(): string {
-  const projectId = introState.activeProjectId;
-  if (projectId != null) {
-    const saved = introState.savedProjects.find((project) => project.id === projectId);
-    const savedName = readSavedProjectName(saved?.state);
-    if (savedName) {
-      return savedName;
-    }
+  const savedName = savedProjectName(introState.activeProjectId);
+  if (savedName) {
+    return savedName;
   }
   const current = introState.projectName.trim();
   if (current) {

@@ -11,8 +11,10 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../..', import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: pathname gives "/C:/..." on Windows.
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const STRINGS = join(ROOT, 'utils/i18n/strings');
 const KEYS_FILE = join(ROOT, 'utils/i18n/translationKeys.ts');
 const DOMAINS = ['onboarding', 'input', 'charts', 'result/shared', 'result/steps', 'result/legend', 'result/help'];
@@ -41,7 +43,8 @@ function parseFlags(args) {
 const domainFile = (d) => join(STRINGS, `${d}.ts`);
 
 function findKey(key) {
-  const re = new RegExp(`^export const ${key} = \\{\\n[\\s\\S]*?^\\};?\\n`, 'm');
+  // \r?\n: on Windows checkouts (core.autocrlf) the strings files have CRLF.
+  const re = new RegExp(`^export const ${key} = \\{\\r?\\n[\\s\\S]*?^\\};?\\r?\\n`, 'm');
   for (const d of DOMAINS) {
     const file = domainFile(d);
     const src = readFileSync(file, 'utf8');
@@ -52,6 +55,10 @@ function findKey(key) {
 }
 
 const line = (loc, text) => `  ${loc}: ${JSON.stringify(text)},`;
+
+// Keep the file's own line endings: Windows checkouts have CRLF, and mixing in LF
+// makes git report every line of the file as changed.
+const eolOf = (src) => (src.includes('\r\n') ? '\r\n' : '\n');
 
 const [cmd, ...rest] = process.argv.slice(2);
 
@@ -71,11 +78,14 @@ if (cmd === 'get') {
   if (!vals.en || !vals.ru) die('--en and --ru are required');
   const file = domainFile(domain);
   if (!existsSync(file)) die(`missing ${file}`);
-  const block = `\nexport const ${key} = {\n${LOCALES.map((l) => line(l, vals[l] ?? vals.en)).join('\n')}\n};\n`;
-  writeFileSync(file, readFileSync(file, 'utf8').replace(/\n*$/, '\n') + block);
+  const src = readFileSync(file, 'utf8');
+  const eol = eolOf(src);
+  const body = LOCALES.map((l) => line(l, vals[l] ?? vals.en)).join(eol);
+  const block = `${eol}export const ${key} = {${eol}${body}${eol}};${eol}`;
+  writeFileSync(file, src.replace(/(\r?\n)*$/, eol) + block);
   const keys = readFileSync(KEYS_FILE, 'utf8');
   if (!keys.includes('] as const;')) die('cannot find end of TRANSLATION_KEYS');
-  writeFileSync(KEYS_FILE, keys.replace('] as const;', `  "${key}",\n] as const;`));
+  writeFileSync(KEYS_FILE, keys.replace('] as const;', `  "${key}",${eolOf(keys)}] as const;`));
   const copied = LOCALES.filter((l) => !vals[l]);
   console.log(`added ${key} to ${domain}.ts + translationKeys.ts${copied.length ? ` (en copied to: ${copied.join(', ')})` : ''}`);
 } else if (cmd === 'set') {
@@ -84,10 +94,14 @@ if (cmd === 'get') {
   if (!hit) die(`key "${key}" not found`);
   const vals = parseFlags(flagArgs);
   if (!Object.keys(vals).length) die('give at least one --<locale> "text"');
+  const eol = eolOf(hit.src);
   let block = hit.block;
   for (const [loc, text] of Object.entries(vals)) {
-    const locRe = new RegExp(`^\\s*${loc}\\s*:.*$`, 'm');
-    block = locRe.test(block) ? block.replace(locRe, line(loc, text)) : block.replace(/^\};?\n$/m, `${line(loc, text)}\n};\n`);
+    // [ \t], not \s: with the m flag ^ also matches right after \r, and \s would eat the \n.
+    const locRe = new RegExp(`^[ \\t]*${loc}[ \\t]*:[^\\r\\n]*`, 'm');
+    block = locRe.test(block)
+      ? block.replace(locRe, line(loc, text))
+      : block.replace(/^\};?\r?\n$/m, `${line(loc, text)}${eol}};${eol}`);
   }
   writeFileSync(hit.file, hit.src.slice(0, hit.index) + block + hit.src.slice(hit.index + hit.block.length));
   console.log(`updated ${key} in ${hit.domain}.ts: ${Object.keys(vals).join(', ')}`);

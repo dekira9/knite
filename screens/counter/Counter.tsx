@@ -11,6 +11,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import {
+  useFocusEffect,
   useNavigation,
   useRoute,
   RouteProp,
@@ -24,6 +25,12 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import i18n from '@/utils/translations';
 import rowCounterState from '@/state/rowCounterState';
+import {
+  pullPlanCounterFromProject,
+  pushPlanCounterToProject,
+  counterDisplayName,
+  renameCounter,
+} from '@/state/knitPlanProjectSync';
 import { Colors } from '@/constants/Colors';
 import { track } from '@/utils/analytics';
 import {
@@ -32,7 +39,9 @@ import {
   type KnitPlanSource,
 } from '@/utils/knitPlan';
 import { counterScreenStyles as styles } from './counterParts/counterScreenStyles';
+import { buildShapePlan, getShapeRowInfo } from '@/utils/shapePlan';
 import { PlanCounterBody } from './counterParts/PlanCounterBody';
+import { ShapeCounterBody } from './counterParts/ShapeCounterBody';
 import { SimpleCounterBody } from './counterParts/SimpleCounterBody';
 
 type CounterRouteParams = {
@@ -52,6 +61,7 @@ export default observer(function CounterScreen() {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const counter = rowCounterState.getCounter(counterId);
+  const displayName = counter ? counterDisplayName(counter) : '';
 
   const [targetDraft, setTargetDraft] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
@@ -71,16 +81,24 @@ export default observer(function CounterScreen() {
 
   const currentPhase = plan?.phases[counter?.phaseIndex ?? 0];
 
-  const rowAboutToKnit = useMemo(() => {
-    if (!planActive || !counter || !currentPhase) {
-      return 1;
+  const shapePlan = useMemo(() => {
+    if (counter?.kind !== 'shape' || counter.shapeSource == null) {
+      return null;
     }
-    const rowsDone = counter.count;
-    if (currentPhase.rows != null && currentPhase.rows > 0) {
-      return Math.min(rowsDone + 1, currentPhase.rows);
-    }
-    return rowsDone + 1;
-  }, [planActive, counter, currentPhase]);
+    const result = buildShapePlan(counter.shapeSource);
+    return result.ok ? result.plan : null;
+  }, [counter?.kind, counter?.shapeSource]);
+
+  // Not memoized on `counter`: the MST node keeps its identity when `count` changes,
+  // so a memo would keep the old row until the screen remounts.
+  const rowsDone = counter?.count ?? 0;
+  let rowAboutToKnit = 1;
+  if (planActive && currentPhase) {
+    rowAboutToKnit =
+      currentPhase.rows != null && currentPhase.rows > 0
+        ? Math.min(rowsDone + 1, currentPhase.rows)
+        : rowsDone + 1;
+  }
 
   const rowInfo = useMemo(() => {
     if (!planActive || !counter?.planSource) {
@@ -92,6 +110,13 @@ export default observer(function CounterScreen() {
       rowAboutToKnit,
     );
   }, [planActive, counter?.planSource, counter?.phaseIndex, rowAboutToKnit]);
+
+  // Catch up with stops saved on the charts while this screen was away.
+  useFocusEffect(
+    useCallback(() => {
+      pullPlanCounterFromProject(counterId);
+    }, [counterId]),
+  );
 
   useEffect(() => {
     track('counter_opened');
@@ -106,8 +131,8 @@ export default observer(function CounterScreen() {
     }
     setTargetDraft(counter.target != null ? String(counter.target) : '');
     setNoteDraft(counter.note);
-    setRenameDraft(counter.name);
-  }, [counter?.id, counter?.target, counter?.note, counter?.name]);
+    setRenameDraft(displayName);
+  }, [counter?.id, counter?.target, counter?.note, displayName]);
 
   const commitTarget = useCallback(() => {
     if (!counter || planActive) {
@@ -133,7 +158,19 @@ export default observer(function CounterScreen() {
     rowCounterState.setNote(counterId, noteDraft);
   }, [counter, counterId, noteDraft]);
 
+  const shapeRowInfo = shapePlan
+    ? getShapeRowInfo(shapePlan, rowsDone + 1)
+    : null;
+
   const runIncrementHaptic = useCallback(() => {
+    if (shapeRowInfo) {
+      void Haptics.impactAsync(
+        shapeRowInfo.isIncreaseRow
+          ? Haptics.ImpactFeedbackStyle.Heavy
+          : Haptics.ImpactFeedbackStyle.Light,
+      );
+      return;
+    }
     if (planActive && rowInfo?.phaseId === 'raglanIncreases') {
       void Haptics.impactAsync(
         rowInfo.isIncreaseRow
@@ -143,7 +180,7 @@ export default observer(function CounterScreen() {
       return;
     }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  }, [planActive, rowInfo]);
+  }, [planActive, rowInfo, shapeRowInfo]);
 
   const handleIncrement = () => {
     if (!counter) {
@@ -151,7 +188,14 @@ export default observer(function CounterScreen() {
     }
     const prevCount = counter.count;
     rowCounterState.increment(counterId);
+    pushPlanCounterToProject(counterId);
     runIncrementHaptic();
+    if (shapePlan) {
+      if (prevCount + 1 === shapePlan.rows) {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+      return;
+    }
     if (!planActive) {
       if (counter.target != null && counter.count === counter.target) {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -182,16 +226,16 @@ export default observer(function CounterScreen() {
             onPress: (value?: string) => {
               const name = (value ?? '').trim();
               if (name) {
-                rowCounterState.rename(counterId, name);
+                renameCounter(counterId, name);
               }
             },
           },
         ],
         'plain-text',
-        counter.name,
+        displayName,
       );
     } else {
-      setRenameDraft(counter.name);
+      setRenameDraft(displayName);
       setRenaming(true);
     }
   };
@@ -199,7 +243,7 @@ export default observer(function CounterScreen() {
   const commitRename = () => {
     const name = renameDraft.trim();
     if (name) {
-      rowCounterState.rename(counterId, name);
+      renameCounter(counterId, name);
     }
     setRenaming(false);
   };
@@ -228,7 +272,10 @@ export default observer(function CounterScreen() {
       {
         text: i18n.t('rowCounterReset'),
         style: 'destructive',
-        onPress: () => rowCounterState.resetCount(counterId),
+        onPress: () => {
+          rowCounterState.resetCount(counterId);
+          pushPlanCounterToProject(counterId);
+        },
       },
     ]);
   };
@@ -280,7 +327,7 @@ export default observer(function CounterScreen() {
           ) : (
             <TouchableOpacity style={styles.nameWrap} onPress={promptRename}>
               <Text style={styles.nameText} numberOfLines={2}>
-                {counter.name}
+                {displayName}
               </Text>
             </TouchableOpacity>
           )}
@@ -311,7 +358,24 @@ export default observer(function CounterScreen() {
             rowInfo={rowInfo}
             tapHeight={tapHeight}
             onIncrement={handleIncrement}
-            onNextPhase={() => rowCounterState.nextPhase(counterId)}
+            onNextPhase={() => {
+              rowCounterState.nextPhase(counterId);
+              pushPlanCounterToProject(counterId);
+            }}
+          />
+        ) : shapePlan && shapeRowInfo ? (
+          <ShapeCounterBody
+            count={counter.count}
+            plan={shapePlan}
+            rowInfo={shapeRowInfo}
+            tapHeight={tapHeight}
+            onIncrement={handleIncrement}
+            onEdit={() =>
+              navigation.navigate('ShapeCounterInput', { counterId })
+            }
+            onOpenChart={() =>
+              navigation.navigate('ShapeCounterChart', { counterId })
+            }
           />
         ) : (
           <SimpleCounterBody
@@ -325,7 +389,10 @@ export default observer(function CounterScreen() {
         <View style={styles.secondaryRow}>
           <TouchableOpacity
             style={styles.secondaryButton}
-            onPress={() => rowCounterState.decrement(counterId)}
+            onPress={() => {
+              rowCounterState.decrement(counterId);
+              pushPlanCounterToProject(counterId);
+            }}
           >
             <Text style={styles.secondaryButtonText}>−1</Text>
           </TouchableOpacity>
@@ -339,7 +406,7 @@ export default observer(function CounterScreen() {
           </TouchableOpacity>
         </View>
 
-        {!planActive ? (
+        {counter.kind === 'simple' ? (
           <>
             <Text style={styles.fieldLabel}>{i18n.t('rowCounterTarget')}</Text>
             <TextInput

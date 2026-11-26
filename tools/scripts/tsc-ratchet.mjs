@@ -10,7 +10,11 @@ const update = args.includes('--update');
 const showKnown = args.includes('--known');
 const scopes = args
   .filter(arg => !arg.startsWith('--'))
-  .map(arg => relative(root, resolve(process.cwd(), arg)).replace(/\/+$/, ''));
+  .map(arg =>
+    relative(root, resolve(process.cwd(), arg))
+      .replace(/\\/g, '/')
+      .replace(/\/+$/, ''),
+  );
 const errorLine = /^([^(]+)\(\d+,\d+\): error TS\d+:/;
 
 if (update && scopes.length > 0) {
@@ -25,10 +29,18 @@ const inScope = file =>
     scope => scope === '' || file === scope || file.startsWith(`${scope}/`),
   );
 
+// Run tsc through node: spawning `npx` without a shell fails on Windows (ENOENT).
 const result = spawnSync(
-  'npx',
-  ['tsc', '--noEmit', '-p', '.', '--pretty', 'false'],
-  {cwd: root, encoding: 'utf8'},
+  process.execPath,
+  [
+    resolve(root, 'node_modules/typescript/bin/tsc'),
+    '--noEmit',
+    '-p',
+    '.',
+    '--pretty',
+    'false',
+  ],
+  {cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024},
 );
 
 if (result.error) {

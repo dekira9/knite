@@ -19,9 +19,13 @@ import { observer } from 'mobx-react-lite';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { Colors } from '@/constants/Colors';
+import { Ionicons } from '@expo/vector-icons';
 import { track } from '@/utils/analytics';
-import rowCounterState from '@/state/rowCounterState';
-import { ContinueKnittingSection } from '@/screens/counter/listParts/ContinueKnittingSection';
+import {
+  counterDisplayName,
+  latestProjectPlanCounter,
+} from '@/state/knitPlanProjectSync';
+import { planProgressText } from '@/screens/counter/listParts/CounterCard';
 
 const HOME_BG_TOP = '#F5F0ED';
 const HOME_BG_BOTTOM = '#F4F0ED';
@@ -50,7 +54,6 @@ export default observer(() => {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const isCompact = windowHeight < 740;
-  const hasCounters = rowCounterState.sortedCounters.length > 0;
   const [activeFeatureKey, setActiveFeatureKey] = React.useState<string | null>(
     null,
   );
@@ -59,9 +62,14 @@ export default observer(() => {
   // Tab bar (~66+) + room for multi-line feature captions under the icons.
   const bottomPad = 56 + Math.max(insets.bottom, 8) + 10 + 48;
 
+  const continueCounter = latestProjectPlanCounter();
+  const continueProgress = continueCounter
+    ? planProgressText(continueCounter.id)
+    : null;
+
   const beginFlow = (mode: 'sample' | 'custom') => {
     introState.prepareStyleChoice(mode);
-    track('flow_started', { mode, source: 'home' });
+    track('flow_started', { mode, source: 'sweater_home' });
     navigation.navigate('ChooseStyle');
   };
 
@@ -101,15 +109,34 @@ export default observer(() => {
 
         <Image
           source={require('@/assets/images/home1.svg')}
-          style={
-            isCompact && hasCounters ? styles.heroImageCompact : styles.heroImage
-          }
+          style={styles.heroImage}
           contentFit="contain"
         />
       </View>
 
       <View style={styles.homeBottom}>
-        {hasCounters ? <ContinueKnittingSection /> : null}
+        {continueCounter ? (
+          <TouchableOpacity
+            style={styles.continueStrip}
+            onPress={() => {
+              track('continue_knitting_tapped', { source: 'planner' });
+              navigation.navigate('Counter', { counterId: continueCounter.id });
+            }}
+            accessibilityRole="button"
+          >
+            <View style={styles.continueTextWrap}>
+              <Text style={styles.continueTitle}>
+                {i18n.t('homeContinueKnitting')}
+              </Text>
+              <Text style={styles.continueDetail} numberOfLines={1}>
+                {continueProgress
+                  ? `${counterDisplayName(continueCounter)} · ${continueProgress.rowLabel}`
+                  : counterDisplayName(continueCounter)}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={22} color={Colors.light.tint} />
+          </TouchableOpacity>
+        ) : null}
 
         <TouchableOpacity
           style={styles.createButton}
@@ -124,20 +151,6 @@ export default observer(() => {
         >
           <Text style={styles.exampleLinkText}>{i18n.t('viewExample')}</Text>
         </TouchableOpacity>
-
-        {hasCounters ? null : (
-          <TouchableOpacity
-            style={styles.exampleLink}
-            onPress={() => {
-              track('counter_list_opened', { source: 'home' });
-              navigation.navigate('Counters');
-            }}
-          >
-            <Text style={styles.exampleLinkText}>
-              {i18n.t('rowCounterHomeButton')}
-            </Text>
-          </TouchableOpacity>
-        )}
 
         <View style={styles.featuresRow}>
           {HOME_FEATURES.map((feature) => {
@@ -243,9 +256,32 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 853 / 763,
   },
-  heroImageCompact: {
+  continueStrip: {
     width: '100%',
-    height: 120,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e6ddd0',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginBottom: 14,
+  },
+  continueTextWrap: {
+    flex: 1,
+    marginRight: 8,
+  },
+  continueTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: HOME_INK,
+  },
+  continueDetail: {
+    marginTop: 2,
+    fontSize: 13,
+    fontWeight: '500',
+    color: Colors.light.tint,
   },
   featuresRow: {
     flexDirection: 'row',

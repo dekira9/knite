@@ -135,6 +135,9 @@ const IntroState = types
     usedIncreaseTypeV: types.optional(types.array(types.string), []),
     usedIncreaseTypeString: types.optional(types.string, ''),
     usedIncreaseTypeStringV: types.optional(types.string, ''),
+    /** Increase scheme the knitter picked on the charts (one of `usedIncreaseType`). */
+    selectedIncreaseType: types.optional(types.string, ''),
+    selectedIncreaseTypeV: types.optional(types.string, ''),
     fit: types.optional(types.number, 0),
     SFit: types.optional(types.number, 0),
     SOgr: types.optional(types.number, 0),
@@ -229,6 +232,21 @@ const IntroState = types
     setStyle(style: string) {
       self.style = style;
       this.persistState();
+    },
+    /** Remembers the chosen increase scheme for the current style (charts + knit plan). */
+    setSelectedIncreaseType(type: string) {
+      if (self.style === 'v-neck') {
+        if (self.selectedIncreaseTypeV === type) {
+          return;
+        }
+        self.selectedIncreaseTypeV = type;
+      } else {
+        if (self.selectedIncreaseType === type) {
+          return;
+        }
+        self.selectedIncreaseType = type;
+      }
+      void this.persistState();
     },
     setProjectName(value: string) {
       self.projectName = value;
@@ -585,6 +603,40 @@ const IntroState = types
       self.lastChartStoppedStitches = safeStitches;
 
       trackKnittingProgressSaved(chartId, safeRow);
+      void this.persistState();
+    },
+    /**
+     * Knit-by-plan counter position: moves every given chart to `highlightedRow`
+     * and records the stop on `stopChartId`, persisting once (no analytics).
+     */
+    setKnittingPosition(
+      chartIds: string[],
+      highlightedRow: number,
+      stopChartId: string,
+      stitchCount: number,
+    ) {
+      const safeHighlighted = Number.isFinite(highlightedRow)
+        ? Math.max(0, Math.floor(highlightedRow))
+        : 0;
+      const safeRow = safeHighlighted + 1;
+      const safeStitches = Number.isFinite(stitchCount) ? Math.max(0, Math.floor(stitchCount)) : 0;
+
+      const highlighted = { ...(self.chartHighlightedRows as Record<string, number> | undefined) };
+      for (const chartId of chartIds) {
+        highlighted[chartId] = safeHighlighted;
+      }
+      self.chartHighlightedRows = highlighted;
+
+      const rows = { ...(self.chartStoppedRows as Record<string, number> | undefined) };
+      rows[stopChartId] = safeRow;
+      self.chartStoppedRows = rows;
+      const stitches = { ...(self.chartStoppedStitches as Record<string, number> | undefined) };
+      stitches[stopChartId] = safeStitches;
+      self.chartStoppedStitches = stitches;
+
+      self.lastChartStoppedId = stopChartId;
+      self.lastChartStoppedRow = safeRow;
+      self.lastChartStoppedStitches = safeStitches;
       void this.persistState();
     },
   }))

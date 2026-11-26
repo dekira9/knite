@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import i18n from '@/utils/translations';
 import rowCounterState from '@/state/rowCounterState';
+import { pushPlanCounterToProject } from '@/state/knitPlanProjectSync';
 import {
   getKnitPlanCheckpoint,
   KNIT_PLAN_PHASE_TITLE_KEYS,
@@ -66,6 +67,11 @@ export function PlanCounterBody({
         phaseIndex={phaseIndex}
         phaseCount={plan.phases.length}
         phaseId={currentPhase.id}
+        increaseScheme={
+          currentPhase.id === 'raglanIncreases'
+            ? planSource.selectedIncreaseType
+            : undefined
+        }
       />
 
       <View style={styles.countSection}>
@@ -127,7 +133,10 @@ export function PlanCounterBody({
       {phaseIndex > 0 ? (
         <TouchableOpacity
           style={styles.prevPhaseLink}
-          onPress={() => rowCounterState.prevPhase(counterId)}
+          onPress={() => {
+            rowCounterState.prevPhase(counterId);
+            pushPlanCounterToProject(counterId);
+          }}
         >
           <Text style={styles.prevPhaseText}>{i18n.t('knitPlanPrevPhase')}</Text>
         </TouchableOpacity>

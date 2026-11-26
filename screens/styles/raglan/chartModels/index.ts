@@ -6,6 +6,9 @@ export type {
   RibbingGridSection,
   RibbingSectionId,
 } from './types';
-export { buildFlatChartModel } from './buildFlatChartModel';
+export {
+  buildFlatChartModel,
+  buildFlatChartModelFromCounts,
+} from './buildFlatChartModel';
 export { buildRibbingChartModel } from './buildRibbingChartModel';
 export { CHART_PALETTE, cellFill } from './palette';
