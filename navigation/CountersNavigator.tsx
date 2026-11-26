@@ -4,13 +4,14 @@ import CountersListScreen from '@/screens/counter/CountersList';
 import CounterScreen from '@/screens/counter/Counter';
 import ShapeCounterInputScreen from '@/screens/counter/ShapeCounterInput';
 import ShapeCounterChartScreen from '@/screens/counter/ShapeCounterChart';
+import StepsCounterInputScreen from '@/screens/counter/StepsCounterInput';
 
 const Stack = createStackNavigator();
 
 /**
  * Counter tab: the knitter's own row counters (`Counters`), one counter (`Counter`)
  * and the trapezoid drawing of a raglan counter (`ShapeCounterInput`) with its chart
- * (`ShapeCounterChart`).
+ * (`ShapeCounterChart`), and the pattern stages of a counter (`StepsCounterInput`).
  */
 export default function CountersNavigator() {
   return (
@@ -19,6 +20,7 @@ export default function CountersNavigator() {
       <Stack.Screen name="Counter" component={CounterScreen} />
       <Stack.Screen name="ShapeCounterInput" component={ShapeCounterInputScreen} />
       <Stack.Screen name="ShapeCounterChart" component={ShapeCounterChartScreen} />
+      <Stack.Screen name="StepsCounterInput" component={StepsCounterInputScreen} />
     </Stack.Navigator>
   );
 }

@@ -7,6 +7,7 @@ import {
   type KnitPlanSource,
 } from '@/utils/knitPlan';
 import { buildShapePlan, type ShapePlanSource } from '@/utils/shapePlan';
+import { buildStepsPlan, type StepsPlanSource } from '@/utils/stepsPlan';
 
 const ROW_COUNTERS_KEY = 'rowCounters';
 
@@ -31,7 +32,7 @@ const RowCounter = types.model('RowCounter', {
   note: types.optional(types.string, ''),
   createdAt: types.number,
   updatedAt: types.number,
-  kind: types.optional(types.enumeration(['simple', 'plan', 'shape']), 'simple'),
+  kind: types.optional(types.enumeration(['simple', 'plan', 'shape', 'steps']), 'simple'),
   planSource: types.optional(
     types.maybeNull(types.frozen<KnitPlanSource>()),
     null,
@@ -39,6 +40,11 @@ const RowCounter = types.model('RowCounter', {
   /** Trapezoid drawing of a `shape` counter; its row count R is kept in `target`. */
   shapeSource: types.optional(
     types.maybeNull(types.frozen<ShapePlanSource>()),
+    null,
+  ),
+  /** Pattern stages of a `steps` counter; its row count is kept in `target`. */
+  stepsSource: types.optional(
+    types.maybeNull(types.frozen<StepsPlanSource>()),
     null,
   ),
   projectId: types.optional(types.maybeNull(types.string), null),
@@ -119,9 +125,10 @@ const RowCounterState = types
         note?: string;
         createdAt: number;
         updatedAt: number;
-        kind?: 'simple' | 'plan' | 'shape';
+        kind?: 'simple' | 'plan' | 'shape' | 'steps';
         planSource?: KnitPlanSource | null;
         shapeSource?: ShapePlanSource | null;
+        stepsSource?: StepsPlanSource | null;
         projectId?: string | null;
         phaseIndex?: number;
       }>,
@@ -242,13 +249,49 @@ const RowCounterState = types
       void this.persistState();
       return true;
     },
+    /** Starts a counter that follows pattern stages; null if the stages are invalid. */
+    startStepsCounter(name: string, source: StepsPlanSource): string | null {
+      const result = buildStepsPlan(source);
+      if (!result.ok) {
+        return null;
+      }
+      const now = Date.now();
+      const id = newCounterId();
+      self.counters.push({
+        id,
+        name,
+        count: 0,
+        target: result.plan.rows,
+        note: '',
+        createdAt: now,
+        updatedAt: now,
+        kind: 'steps',
+        stepsSource: source,
+      });
+      void this.persistState();
+      return id;
+    },
+    /** Replaces the stages of a steps counter, keeping the row in range. */
+    setStepsSource(id: string, source: StepsPlanSource): boolean {
+      const counter = self.counters.find((c) => c.id === id);
+      const result = buildStepsPlan(source);
+      if (!counter || counter.kind !== 'steps' || !result.ok) {
+        return false;
+      }
+      counter.stepsSource = source;
+      counter.target = result.plan.rows;
+      counter.count = Math.min(counter.count, result.plan.rows);
+      this.bumpUpdatedAt(counter);
+      void this.persistState();
+      return true;
+    },
     increment(id: string) {
       const counter = self.counters.find((c) => c.id === id);
       if (!counter) {
         return;
       }
       if (
-        counter.kind === 'shape' &&
+        (counter.kind === 'shape' || counter.kind === 'steps') &&
         counter.target != null &&
         counter.count >= counter.target
       ) {

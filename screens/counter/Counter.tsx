@@ -40,9 +40,11 @@ import {
 } from '@/utils/knitPlan';
 import { counterScreenStyles as styles } from './counterParts/counterScreenStyles';
 import { buildShapePlan, getShapeRowInfo } from '@/utils/shapePlan';
+import { buildStepsPlan, getStepsRowInfo } from '@/utils/stepsPlan';
 import { PlanCounterBody } from './counterParts/PlanCounterBody';
 import { ShapeCounterBody } from './counterParts/ShapeCounterBody';
 import { SimpleCounterBody } from './counterParts/SimpleCounterBody';
+import { StepsCounterBody } from './counterParts/StepsCounterBody';
 
 type CounterRouteParams = {
   Counter: { counterId: string };
@@ -88,6 +90,14 @@ export default observer(function CounterScreen() {
     const result = buildShapePlan(counter.shapeSource);
     return result.ok ? result.plan : null;
   }, [counter?.kind, counter?.shapeSource]);
+
+  const stepsPlan = useMemo(() => {
+    if (counter?.kind !== 'steps' || counter.stepsSource == null) {
+      return null;
+    }
+    const result = buildStepsPlan(counter.stepsSource);
+    return result.ok ? result.plan : null;
+  }, [counter?.kind, counter?.stepsSource]);
 
   // Not memoized on `counter`: the MST node keeps its identity when `count` changes,
   // so a memo would keep the old row until the screen remounts.
@@ -161,11 +171,15 @@ export default observer(function CounterScreen() {
   const shapeRowInfo = shapePlan
     ? getShapeRowInfo(shapePlan, rowsDone + 1)
     : null;
+  const stepsRowInfo =
+    stepsPlan && counter?.stepsSource
+      ? getStepsRowInfo(counter.stepsSource, stepsPlan, rowsDone + 1)
+      : null;
 
   const runIncrementHaptic = useCallback(() => {
-    if (shapeRowInfo) {
+    if (shapeRowInfo || stepsRowInfo) {
       void Haptics.impactAsync(
-        shapeRowInfo.isIncreaseRow
+        shapeRowInfo?.isIncreaseRow || stepsRowInfo?.isChangeRow
           ? Haptics.ImpactFeedbackStyle.Heavy
           : Haptics.ImpactFeedbackStyle.Light,
       );
@@ -180,7 +194,7 @@ export default observer(function CounterScreen() {
       return;
     }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  }, [planActive, rowInfo, shapeRowInfo]);
+  }, [planActive, rowInfo, shapeRowInfo, stepsRowInfo]);
 
   const handleIncrement = () => {
     if (!counter) {
@@ -190,8 +204,9 @@ export default observer(function CounterScreen() {
     rowCounterState.increment(counterId);
     pushPlanCounterToProject(counterId);
     runIncrementHaptic();
-    if (shapePlan) {
-      if (prevCount + 1 === shapePlan.rows) {
+    const fixedRows = shapePlan?.rows ?? stepsPlan?.rows;
+    if (fixedRows != null) {
+      if (prevCount + 1 === fixedRows) {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
       return;
@@ -375,6 +390,18 @@ export default observer(function CounterScreen() {
             }
             onOpenChart={() =>
               navigation.navigate('ShapeCounterChart', { counterId })
+            }
+          />
+        ) : stepsPlan && stepsRowInfo && counter.stepsSource ? (
+          <StepsCounterBody
+            count={counter.count}
+            plan={stepsPlan}
+            stageCount={counter.stepsSource.stages.length}
+            rowInfo={stepsRowInfo}
+            tapHeight={tapHeight}
+            onIncrement={handleIncrement}
+            onEdit={() =>
+              navigation.navigate('StepsCounterInput', { counterId })
             }
           />
         ) : (

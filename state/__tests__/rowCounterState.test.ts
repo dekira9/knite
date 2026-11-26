@@ -159,4 +159,36 @@ describe('rowCounterState', () => {
     expect(rowCounterState.getCounter(id)?.phaseIndex).toBe(0);
     expect(rowCounterState.getCounter(id)?.count).toBe(golden.NRrez);
   });
+
+  it('steps counter stops at the last row and keeps the row in range on edit', () => {
+    const id = rowCounterState.startStepsCounter('Sleeve', {
+      version: 1,
+      startStitches: 40,
+      firstOnFirstRow: false,
+      stages: [{ kind: 'decrease', stitches: 2, every: 2, times: 3 }],
+    });
+    expect(id).not.toBeNull();
+    const counterId = id!;
+    expect(rowCounterState.getCounter(counterId)?.target).toBe(6);
+    for (let i = 0; i < 8; i++) {
+      rowCounterState.increment(counterId);
+    }
+    expect(rowCounterState.getCounter(counterId)?.count).toBe(6);
+    const ok = rowCounterState.setStepsSource(counterId, {
+      version: 1,
+      startStitches: 40,
+      firstOnFirstRow: false,
+      stages: [{ kind: 'plain', stitches: 0, every: 4, times: 1 }],
+    });
+    expect(ok).toBe(true);
+    expect(rowCounterState.getCounter(counterId)?.count).toBe(4);
+    expect(
+      rowCounterState.startStepsCounter('Bad', {
+        version: 1,
+        startStitches: null,
+        firstOnFirstRow: false,
+        stages: [],
+      }),
+    ).toBeNull();
+  });
 });

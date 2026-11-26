@@ -15,7 +15,7 @@ export type CounterCardData = {
   name: string;
   count: number;
   target: number | null;
-  kind: 'simple' | 'plan' | 'shape';
+  kind: 'simple' | 'plan' | 'shape' | 'steps';
   projectId?: string | null;
 };
 

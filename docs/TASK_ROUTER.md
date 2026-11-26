@@ -71,6 +71,7 @@ Grep the symbol or key first. Open **only** the files listed for your task.
 | Saved sweaters + their plan counters | `screens/styles/MyProjects.tsx`; open/label saved projects: `screens/styles/savedProjectActions.ts`; delete with counter: `deleteProjectWithCounter` in `state/knitPlanProjectSync.ts` |
 | Counter tab (standalone counters) | `navigation/CountersNavigator.tsx`, `screens/counter/CountersList.tsx` (`isStandaloneCounter`) |
 | Raglan counter by trapezoid drawing (back/front + sleeve) | `utils/shapePlan.ts`, `screens/counter/ShapeCounterInput.tsx`, `screens/counter/counterParts/ShapeCounterBody.tsx`, chart `screens/counter/ShapeCounterChart.tsx`, `state/rowCounterState.ts` (`startShapeCounter`, `setShapeSource`) |
+| Counter from pattern stages ("X sts every Y rows Z times") | `utils/stepsPlan.ts`, `screens/counter/StepsCounterInput.tsx`, `screens/counter/counterParts/StepsCounterBody.tsx`, `state/rowCounterState.ts` (`startStepsCounter`, `setStepsSource`, kind `steps`) |
 | Row counter (standalone + knit-by-plan) | `state/rowCounterState.ts`, `utils/knitPlan.ts`, `screens/counter/Counter.tsx`, `screens/counter/counterParts/`; plan ↔ chart rows / stop sync: `state/knitPlanProjectSync.ts` |
 | Global reset | `state/reset.ts` |
 
