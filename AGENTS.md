@@ -15,16 +15,16 @@ Find files through the docs, not by browsing: `docs/TASK_ROUTER.md` (task → fi
 | i18n | `utils/i18n/strings/` — edit only through `yarn i18n get|add|set` |
 | Store listings | `tools/store/` — Python CLI for App Store Connect (`asm.py`) and Google Play (`play.py`); see its `README.md`. Keys in `~/bare/.secrets/store/` (shared, outside the repo) |
 
-## Style variants `regular` / `v-neck`
+## Style variants `regular` / `v-neck` / `round-neck`
 
-`RaglanStyleId` (`constants/samplePresets.ts`), stored on `introState.style`. Facades pick the implementation: `input/result/result.tsx` → `RegularResult` | `VNeckResult`; `raglan/{ribbing,front,back,sleeve}.tsx` → `*O.tsx` | `*V.tsx`. Big screens keep their pieces in a sibling `<name>Parts/` folder: open the piece you need, not the whole set. Twins (`Sgor` / `SgorV`, …) are listed in `RAGLAN_VARIANT_FIELDS`; shared logic changes in both variants.
+`RaglanStyleId` (`constants/samplePresets.ts`), stored on `introState.style`. `round-neck` (scoop neck) reuses every v-neck screen and `*V` field: branch on `usesVNeckLayout(style)` / `raglanLayoutStyle(style)`, never `style === 'v-neck'`. It differs in two places: `resultStringV` (neck-edge increases per row pair) is curved by `utils/neckIncreases.ts` (quarter ellipse; `parabolaCurve` is the alternative), applied on device in `syncRaglanFromSupabase` (the edge function stays even); and the neckband is knit straight (`hasStraightNeckband(style)`: no front corner increases, front = `SVfront` every row) in `Step1RibbingV`, the ribbing chart (`straight` in `ribbingVCollarGrid.ts`; the front band is drawn along the neck curve, one piece per row pair of `resultStringV`, in `ribbingVParts/roundNeckband.ts`) and the knit plan (`KnitPlanSource.straightNeckband`). Facades pick the implementation: `input/result/result.tsx` → `RegularResult` | `VNeckResult`; `raglan/{ribbing,front,back,sleeve}.tsx` → `*O.tsx` | `*V.tsx`. Big screens keep their pieces in a sibling `<name>Parts/` folder: open the piece you need, not the whole set. Twins (`Sgor` / `SgorV`, …) are listed in `RAGLAN_VARIANT_FIELDS`; shared logic changes in both variants.
 
 ## Invariants (never change without a migration)
 
 - **AsyncStorage keys:** `introState`, `introSavedProjects`, `onboardingState`, `rowCounters` (standalone row counter, `state/rowCounterState.ts`). `introState` fields = `INTRO_STATE_PERSISTED_KEYS` (`state/introStatePersistedKeys.ts`); renames go through `state/introStateMigration.ts`.
 - **Paired fields** change together (`RAGLAN_VARIANT_FIELDS`).
 - **Raglan math contract:** `RaglanOutput` (`utils/raglan/types.ts`) and `utils/raglan/__tests__/goldenSample.json` change only on purpose, with the edge function redeployed.
-- **Style ids** `'regular' | 'v-neck'` are persisted in saved projects.
+- **Style ids** `'regular' | 'v-neck' | 'round-neck'` are persisted in saved projects. Knit-plan sources (`rowCounters`) store the layout (`'regular' | 'v-neck'`), not the style id, plus optional `straightNeckband` for `round-neck`.
 - **New i18n keys:** every locale in `SUPPORTED_LANGUAGES`; at least real `en` + `ru` (the script copies `en` into the rest).
 
 ## Checks (before you say "done")

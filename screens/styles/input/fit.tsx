@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import introState from '@/state/introState';
+import { usesVNeckLayout } from '@/constants/samplePresets';
 import { observer } from 'mobx-react-lite';
 import i18n from '@/utils/translations';
 import { Image } from 'expo-image';
@@ -62,7 +63,7 @@ export default observer(() => {
     const selectedStyle = introState.style;
     if (selectedStyle === 'regular') {
       navigation.navigate('RibbingWidth');
-    } else if (selectedStyle === 'v-neck') {
+    } else if (usesVNeckLayout(selectedStyle)) {
       navigation.navigate('RibbingWidthV');
     }
   };

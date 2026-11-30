@@ -7,7 +7,10 @@ import {
   Pressable,
 } from 'react-native';
 import { Image } from 'expo-image';
+import { observer } from 'mobx-react-lite';
 import ZoomableImage from './ZoomableImage';
+import introState from '@/state/introState';
+import { hasStraightNeckband } from '@/constants/samplePresets';
 
 type Props = {
   carouselRef: RefObject<ScrollView | null>;
@@ -28,12 +31,19 @@ const SLIDES = [
   { key: 'v-neck', source: require('@/assets/images/v-neck.png') },
 ];
 
-export default function VNeckResultCarousel({
+const SLIDES_ROUND_NECK = [
+  { key: 'plan111', source: require('@/assets/images/planOVaz1.png') },
+  { key: 'plan44', source: require('@/assets/images/planOVaz3.png') },
+  { key: 'v-neck', source: require('@/assets/images/collarOVaz.png') },
+];
+
+export default observer(function VNeckResultCarousel({
   carouselRef,
   currentIndex,
   onCarouselScroll,
   onPlanImagePress,
 }: Props) {
+  const slides = hasStraightNeckband(introState.style) ? SLIDES_ROUND_NECK : SLIDES;
   return (
     <>
       <ScrollView
@@ -45,7 +55,7 @@ export default function VNeckResultCarousel({
         onScroll={(event) => onCarouselScroll(event.nativeEvent.contentOffset.x)}
         scrollEventThrottle={16}
       >
-        {SLIDES.map((slide, index) => (
+        {slides.map((slide, index) => (
           <View key={slide.key} style={styles.slideContainer}>
             {index === PLAN_SLIDE_INDEX && onPlanImagePress ? (
               <Pressable
@@ -72,7 +82,7 @@ export default function VNeckResultCarousel({
       </ScrollView>
 
       <View style={styles.pagination}>
-        {SLIDES.map((_, index) => (
+        {slides.map((_, index) => (
           <View
             key={index}
             style={[styles.paginationDot, currentIndex === index && styles.paginationDotActive]}
@@ -81,7 +91,7 @@ export default function VNeckResultCarousel({
       </View>
     </>
   );
-}
+});
 
 const styles = StyleSheet.create({
   carousel: {

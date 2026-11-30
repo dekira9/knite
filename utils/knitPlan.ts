@@ -1,3 +1,4 @@
+import { hasStraightNeckband, isRaglanStyleId, raglanLayoutStyle } from '@/constants/samplePresets';
 import {
   buildRegularIncreaseRowStrings,
   buildVNeckIncreaseRowStrings,
@@ -68,6 +69,8 @@ export type KnitPlanSource = {
   RowPribRV3: number;
   RowPribRVz: number;
   SV: number;
+  /** Neckband knit straight, no front corner increases (`round-neck`). Absent in older sources. */
+  straightNeckband?: boolean;
 };
 
 export type KnitPlanPhase = {
@@ -162,11 +165,9 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
+/** Plan layout of a project style: `round-neck` knits on the v-neck plan. */
 function readStyle(style: string | undefined): 'regular' | 'v-neck' | null {
-  if (style === 'v-neck' || style === 'regular') {
-    return style;
-  }
-  return null;
+  return isRaglanStyleId(style) ? raglanLayoutStyle(style) : null;
 }
 
 function buildIncreaseStrings(
@@ -275,6 +276,7 @@ export function buildKnitPlanSource(intro: KnitPlanIntroInput): KnitPlanSource |
     RowPribRV3: Number(intro.RowPribRV3),
     RowPribRVz: Number(intro.RowPribRVz),
     SV: Number(intro.SV),
+    straightNeckband: hasStraightNeckband(intro.style),
   };
 }
 
@@ -319,7 +321,7 @@ function nextIncreaseDistance(
 }
 
 function vNeckCollarInput(source: KnitPlanSource): RibbingVCollarIncreaseInput | null {
-  if (!source.SpribVcorn) {
+  if (!source.SpribVcorn && !source.straightNeckband) {
     return null;
   }
   return buildCollarIncreaseInput({
@@ -330,6 +332,7 @@ function vNeckCollarInput(source: KnitPlanSource): RibbingVCollarIncreaseInput |
     RowPribRV3: source.RowPribRV3,
     RowPribRVz: source.RowPribRVz,
     SV: source.SV,
+    straight: source.straightNeckband,
   });
 }
 

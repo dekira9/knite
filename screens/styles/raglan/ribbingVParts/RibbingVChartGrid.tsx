@@ -7,6 +7,7 @@ import type { RibbingVCollarIncreaseInput } from './calc';
 import { RibbingVStitchGrid } from './RibbingVStitchGrid';
 import { RibbingVCollarRows } from './RibbingVCollarRows';
 import { RibbingVCollarRowsRight } from './RibbingVCollarRowsRight';
+import { RibbingRoundNeckband } from './RibbingRoundNeckband';
 import { ribbingVStyles as styles } from './styles';
 
 type RibbingVChartGridProps = {
@@ -14,7 +15,6 @@ type RibbingVChartGridProps = {
   SaV: number;
   KV: number;
   SFrontV: number;
-  SV: number;
   SpribVcorn: number;
   highlightedRow: number;
   collarIncreaseInput: RibbingVCollarIncreaseInput;
@@ -24,6 +24,8 @@ type RibbingVChartGridProps = {
   rightSleeveTransform: ViewStyle['transform'];
   line3Transform: ViewStyle['transform'];
   line4Transform: ViewStyle['transform'];
+  /** Round neck: stitches per front curve section (raglan → centre); the band follows the curve. */
+  roundNeckIncreases?: number[] | null;
 };
 
 export function RibbingVChartGrid({
@@ -31,7 +33,6 @@ export function RibbingVChartGrid({
   SaV,
   KV,
   SFrontV,
-  SV,
   SpribVcorn,
   highlightedRow,
   collarIncreaseInput,
@@ -41,7 +42,22 @@ export function RibbingVChartGrid({
   rightSleeveTransform,
   line3Transform,
   line4Transform,
+  roundNeckIncreases,
 }: RibbingVChartGridProps) {
+  const bandHeight = (NRrezV + 1) * Hc;
+  const frontHalfWidth = (SFrontV / 2) * Lc;
+  const roundNeckband =
+    roundNeckIncreases && roundNeckIncreases.length > 0 ? roundNeckIncreases : null;
+  // Round neck, in the coordinates of the slot after the left raglan line: (0, 0) is that line's
+  // cast-on corner (it is rotated about it); the band starts a little past the line's front edge.
+  const sinA = Math.sin((angleInDegrees * Math.PI) / 180);
+  const cosA = Math.cos((angleInDegrees * Math.PI) / 180);
+  const roundNeckbandFrame = {
+    start: { x: -bandHeight * sinA, y: bandHeight * cosA },
+    centreX: frontHalfWidth,
+    raglanAcross: { x: sinA, y: -cosA },
+    raglanGap: Math.max(4, Lc / 2),
+  };
   const stitchGridProps = {
     numRows: NRrezV,
     highlightedRow,
@@ -82,23 +98,37 @@ export function RibbingVChartGrid({
             >
               <RibbingVStitchGrid numCols={KV} {...stitchGridProps} />
             </View>
-            <View
-              style={[
-                styles.arrayContainer,
-                {
-                  height: (NRrezV + 1) * Hc,
-                  transform: [{ rotate: `${angleInDegrees}deg` }],
-                },
-              ]}
-            >
-              <RibbingVCollarRows
-                nrRezV={NRrezV}
-                spribVcorn={SpribVcorn}
-                sv={SV}
-                highlightedRow={highlightedRow}
-                collarIncreaseInput={collarIncreaseInput}
-              />
-            </View>
+            {roundNeckband ? (
+              // Both front halves in one drawing.
+              <View style={{ height: bandHeight, width: 0 }}>
+                <RibbingRoundNeckband
+                  {...roundNeckbandFrame}
+                  increases={roundNeckband}
+                  rows={NRrezV}
+                  rowHeight={Hc}
+                  stitchWidth={Lc}
+                  highlightedRow={highlightedRow}
+                />
+              </View>
+            ) : (
+              <View
+                style={[
+                  styles.arrayContainer,
+                  {
+                    height: bandHeight,
+                    transform: [{ rotate: `${angleInDegrees}deg` }],
+                  },
+                ]}
+              >
+                <RibbingVCollarRows
+                  nrRezV={NRrezV}
+                  spribVcorn={SpribVcorn}
+                  sv={collarIncreaseInput.sv}
+                  highlightedRow={highlightedRow}
+                  collarIncreaseInput={collarIncreaseInput}
+                />
+              </View>
+            )}
           </View>
           <View
             style={[
@@ -111,24 +141,26 @@ export function RibbingVChartGrid({
             ]}
           >
             <View style={styles.relativeContainer}>
-              <View
-                style={[
-                  styles.arrayContainerRight,
-                  {
-                    height: (NRrezV + 1) * Hc,
-                    transform: [{ rotate: `${360 - angleInDegrees}deg` }],
-                    translateY: -10,
-                  },
-                ]}
-              >
-                <RibbingVCollarRowsRight
-                  nrRezV={NRrezV}
-                  spribVcorn={SpribVcorn}
-                  sv={SV}
-                  highlightedRow={highlightedRow}
-                  collarIncreaseInput={collarIncreaseInput}
-                />
-              </View>
+              {roundNeckband ? null : (
+                <View
+                  style={[
+                    styles.arrayContainerRight,
+                    {
+                      height: (NRrezV + 1) * Hc,
+                      transform: [{ rotate: `${360 - angleInDegrees}deg` }],
+                      translateY: -10,
+                    },
+                  ]}
+                >
+                  <RibbingVCollarRowsRight
+                    nrRezV={NRrezV}
+                    spribVcorn={SpribVcorn}
+                    sv={collarIncreaseInput.sv}
+                    highlightedRow={highlightedRow}
+                    collarIncreaseInput={collarIncreaseInput}
+                  />
+                </View>
+              )}
             </View>
             <View
               style={[styles.rotatedLine2, { transform: [{ rotate: `-${angleInDegrees}deg` }] }]}

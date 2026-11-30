@@ -8,7 +8,7 @@ alwaysApply: true
 Read `AGENTS.md` and `docs/TASK_ROUTER.md` before broad exploration; `docs/HOTSPOTS.md` for line ranges.
 
 - React Navigation (not Expo Router). Entry: `App.tsx`, navigators in `navigation/`.
-- Styles: `introState.style` is `'regular'` or `'v-neck'`. Facades (`result.tsx`, `raglan/*.tsx` 8-line routers) delegate to `*O` / `*V` implementations.
+- Styles: `introState.style` is `'regular'`, `'v-neck'` or `'round-neck'` (v-neck screens with curved neck increases and a straight neckband, `hasStraightNeckband`; check `usesVNeckLayout`). Facades (`result.tsx`, `raglan/*.tsx` 8-line routers) delegate to `*O` / `*V` implementations.
 - Prefer minimal diffs. i18n: `yarn i18n get|add|set` (see `i18n.mdc`), never open the strings files. Charts: see `docs/HOTSPOTS.md`.
 - Avoid `ios/`, `android/`, `assets/` unless the task requires them.
 - Calculations: Supabase `calculate-raglan` via `calculateRaglanCoreRemote.ts`; UI helpers in `screens/styles/input/result/helpers.ts`.

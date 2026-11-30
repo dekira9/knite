@@ -9,6 +9,8 @@ import { step3ColorsWithPrimary } from './Step3BackLengtheningParts/colors';
 import { step3BackLengtheningStylesVNeck } from './Step3BackLengtheningParts/stylesVNeck';
 import { BackLengtheningCard } from './Step3BackLengtheningParts/BackLengtheningCard';
 import { PartsDivisionCard } from './Step3BackLengtheningParts/PartsDivisionCard';
+import introState from '@/state/introState';
+import { hasStraightNeckband } from '@/constants/samplePresets';
 
 interface Step3BackLengtheningVProps {
   results: any;
@@ -26,6 +28,7 @@ const Step3BackLengtheningV = observer(({
   handleScrollToTop,
   partsAnchorRef,
 }: Step3BackLengtheningVProps) => {
+  const roundNeck = hasStraightNeckband(introState.style);
   const centerStitches = results.SFrontV + 2 * results.SfxV;
 
   return (
@@ -33,9 +36,13 @@ const Step3BackLengtheningV = observer(({
       <ResultStepTitle step={3} titleKey="backLengthening" />
 
       <ResultStepExpandable
-        previewSource={require('@/assets/images/backLengV.png')}
+        previewSource={
+          roundNeck
+            ? require('@/assets/images/backLengOV.png')
+            : require('@/assets/images/backLengV.png')
+        }
         accessibilityLabel={i18n.t('backLengthening')}
-        imageAspectRatio={1647 / 1366}
+        imageAspectRatio={roundNeck ? 1647 / 1363 : 1647 / 1366}
       >
         <BackLengtheningCard
           styles={styles}
@@ -60,7 +67,11 @@ const Step3BackLengtheningV = observer(({
           ska={results.SKaV}
           frontBodyBoxColor={colors.PINK}
           sleeveBodyBoxColor={colors.GREEN}
-          planImageSource={require('@/assets/images/planVaz44.png')}
+          planImageSource={
+            roundNeck
+              ? require('@/assets/images/planOVaz3.png')
+              : require('@/assets/images/planVaz44.png')
+          }
           planTextWithResultText={false}
           handleScrollToTop={handleScrollToTop}
           partsAnchorRef={partsAnchorRef}

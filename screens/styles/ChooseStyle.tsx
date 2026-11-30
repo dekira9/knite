@@ -9,6 +9,7 @@ import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import i18n from '@/utils/translations';
 import introState from '@/state/introState';
+import type { RaglanStyleId } from '@/constants/samplePresets';
 import { observer } from 'mobx-react-lite';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -30,16 +31,21 @@ export default observer(function ChooseStyle() {
       label: i18n.t('vNeck'),
       image: require('@/assets/images/v-neck.png'),
     },
+    {
+      id: 'round-neck' as const,
+      label: i18n.t('roundNeck'),
+      image: require('@/assets/images/collarOVaz.png'),
+    },
   ];
 
-  const selectStyleSample = async (styleId: 'regular' | 'v-neck') => {
+  const selectStyleSample = async (styleId: RaglanStyleId) => {
     setAnalyticsUserProperties({ style: styleId });
     track('style_selected', { style: styleId, mode: 'sample' });
     await introState.beginSampleFlow(styleId);
     (navigation as any).navigate('Result');
   };
 
-  const selectStyleCustom = (styleId: 'regular' | 'v-neck') => {
+  const selectStyleCustom = (styleId: RaglanStyleId) => {
     setAnalyticsUserProperties({ style: styleId });
     track('style_selected', { style: styleId, mode: 'custom' });
     track('project_created', { style: styleId });
@@ -50,7 +56,7 @@ export default observer(function ChooseStyle() {
     });
   };
 
-  const selectStyle = (styleId: 'regular' | 'v-neck') => {
+  const selectStyle = (styleId: RaglanStyleId) => {
     if (isCustomFlow) {
       selectStyleCustom(styleId);
     } else {

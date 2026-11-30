@@ -5,6 +5,8 @@ import { observer } from 'mobx-react-lite';
 import i18n from '@/utils/translations';
 import { Image } from 'expo-image';
 import { Colors } from '@/constants/Colors';
+import { hasStraightNeckband } from '@/constants/samplePresets';
+import introState from '@/state/introState';
 import ResultStepTitle from './ResultStepTitle';
 import Step1CollarExpandable from './Step1CollarExpandable';
 import BreakdownRow from './BreakdownRow';
@@ -42,6 +44,21 @@ const Step1RibbingV = observer(({
     (navigation as any).navigate('Raglan', { screen: 'Ribbing' });
   };
 
+  // Round neck: the neckband is knit straight, the front keeps SVfront stitches every row.
+  const straightNeckband = hasStraightNeckband(introState.style);
+  const frontSegmentStitches = straightNeckband ? results.SVfront : results.SV;
+  const startStitches = straightNeckband
+    ? results.SOcutV + results.SpribVcorn * 2
+    : results.SOcutV;
+  const endStitches = results.SOcutV + results.SpribVcorn * 2;
+
+  const cornerIncreaseSegments: CollarSegment[] = straightNeckband
+    ? []
+    : [
+        { kind: 'increase', labelKey: 'adding', value: results.SpribVcorn },
+        { kind: 'increase', labelKey: 'adding', value: results.SpribVcorn },
+      ];
+
   const collarSegments: CollarSegment[] = [
     { kind: 'stitch', labelKey: 'raglan', topColor: RESULT_COLORS.raglan, bottomColor: RESULT_COLORS.lastRowCollar, value: results.KV },
     { kind: 'stitch', labelKey: 'sleeve', topColor: RESULT_COLORS.sleeve, bottomColor: RESULT_COLORS.lastRowCollar, value: results.SaV },
@@ -50,10 +67,9 @@ const Step1RibbingV = observer(({
     { kind: 'stitch', labelKey: 'raglan', topColor: RESULT_COLORS.raglan, bottomColor: RESULT_COLORS.lastRowCollar, value: results.KV },
     { kind: 'stitch', labelKey: 'sleeve', topColor: RESULT_COLORS.sleeve, bottomColor: RESULT_COLORS.lastRowCollar, value: results.SaV },
     { kind: 'stitch', labelKey: 'raglan', topColor: RESULT_COLORS.raglan, bottomColor: RESULT_COLORS.lastRowCollar, value: results.KV },
-    { kind: 'stitch', labelKey: 'front', topColor: RESULT_COLORS.front, bottomColor: RESULT_COLORS.lastRowCollar, value: results.SV },
-    { kind: 'increase', labelKey: 'adding', value: results.SpribVcorn },
-    { kind: 'increase', labelKey: 'adding', value: results.SpribVcorn },
-    { kind: 'stitch', labelKey: 'front', topColor: RESULT_COLORS.front, bottomColor: RESULT_COLORS.lastRowCollar, value: results.SV },
+    { kind: 'stitch', labelKey: 'front', topColor: RESULT_COLORS.front, bottomColor: RESULT_COLORS.lastRowCollar, value: frontSegmentStitches },
+    ...cornerIncreaseSegments,
+    { kind: 'stitch', labelKey: 'front', topColor: RESULT_COLORS.front, bottomColor: RESULT_COLORS.lastRowCollar, value: frontSegmentStitches },
   ];
 
   const spribRatio = Math.floor(SpribVcorn / NRrezV);
@@ -62,7 +78,7 @@ const Step1RibbingV = observer(({
     <View style={styles.container}>
       <ResultStepTitle step={1} titleKey="collarKnitting" />
 
-      <Step1CollarExpandable variant="v-neck">
+      <Step1CollarExpandable variant={straightNeckband ? 'round-neck' : 'v-neck'}>
         <View style={resultCardStyles.card}>
           <View style={styles.ribbingHeader}>
             <Text style={[resultTypography.sectionTitle, styles.castOnInstruction]}>
@@ -85,19 +101,23 @@ const Step1RibbingV = observer(({
           <View style={resultCardStyles.divider} />
 
           <Text style={[resultTypography.body, styles.vNeckHint]}>
-            {i18n.t('step1FormVNeckHint')}
+            {i18n.t(straightNeckband ? 'step1RoundNeckStraightHint' : 'step1FormVNeckHint')}
           </Text>
 
           <View style={resultCardStyles.infoRow}>
             <Text style={resultTypography.label}>{i18n.t('stitches')}:</Text>
-            <View style={styles.stitchRange}>
-              <Text style={resultTypography.value}>
-                {i18n.t('start')}: {results.SOcutV}
-              </Text>
-              <Text style={resultTypography.value}>
-                {i18n.t('end')}: {results.SOcutV + results.SpribVcorn * 2}
-              </Text>
-            </View>
+            {straightNeckband ? (
+              <Text style={resultTypography.value}>{startStitches}</Text>
+            ) : (
+              <View style={styles.stitchRange}>
+                <Text style={resultTypography.value}>
+                  {i18n.t('start')}: {startStitches}
+                </Text>
+                <Text style={resultTypography.value}>
+                  {i18n.t('end')}: {endStitches}
+                </Text>
+              </View>
+            )}
           </View>
 
           <View style={styles.stitchBreakdown}>
@@ -107,7 +127,7 @@ const Step1RibbingV = observer(({
               color={RESULT_COLORS.front}
               label={i18n.t('front')}
               value={results.SVfront * 2}
-              detail={`${i18n.t('start')}: ${results.SVO}`}
+              detail={straightNeckband ? undefined : `${i18n.t('start')}: ${results.SVO}`}
             />
             <BreakdownRow
               color={RESULT_COLORS.sleeve}
@@ -121,11 +141,13 @@ const Step1RibbingV = observer(({
               value={results.KV}
               detail={i18n.t('step1PerRaglanLine')}
             />
-            <BreakdownRow
-              color={RESULT_COLORS.lastRowCollar}
-              label={i18n.t('additionsOnEachSideOfVLine')}
-              value={results.SpribVcorn}
-            />
+            {straightNeckband ? null : (
+              <BreakdownRow
+                color={RESULT_COLORS.lastRowCollar}
+                label={i18n.t('additionsOnEachSideOfVLine')}
+                value={results.SpribVcorn}
+              />
+            )}
           </View>
 
           <View style={resultCardStyles.infoRow}>
@@ -148,7 +170,7 @@ const Step1RibbingV = observer(({
             <CollarSequenceStrip segments={collarSegments} />
           </View>
 
-          {(spribRatio === 0 ||
+          {!straightNeckband && (spribRatio === 0 ||
             (spribRatio === 1 && SpribVcorn > NRrezV) ||
             (spribRatio === 2 && SpribVcorn > 2 * NRrezV) ||
             SpribVcorn === NRrezV ||

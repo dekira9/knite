@@ -6,6 +6,8 @@ import ResultStepTitle from './ResultStepTitle';
 import ResultStepExpandable from './ResultStepExpandable';
 import { step4SeparatingSleevesStylesVNeck } from './Step4SeparatingSleevesParts/stylesVNeck';
 import { SeparatingSleevesVNeckCard } from './Step4SeparatingSleevesParts/SeparatingSleevesVNeckCard';
+import introState from '@/state/introState';
+import { hasStraightNeckband } from '@/constants/samplePresets';
 
 interface Step4SeparatingSleevesVProps {
   results: any;
@@ -18,6 +20,7 @@ const Step4SeparatingSleevesV = observer(({
   results,
   handleScrollToTop1,
 }: Step4SeparatingSleevesVProps) => {
+  const roundNeck = hasStraightNeckband(introState.style);
   const sleeveStitches = results.SaV + 2 * results.SfxV + 2 * results.SKaV;
 
   return (
@@ -25,9 +28,13 @@ const Step4SeparatingSleevesV = observer(({
       <ResultStepTitle step={4} titleKey="separatingBodyAndSleeves" />
 
       <ResultStepExpandable
-        previewSource={require('@/assets/images/v-neck.png')}
+        previewSource={
+          roundNeck
+            ? require('@/assets/images/collarOVaz.png')
+            : require('@/assets/images/v-neck.png')
+        }
         accessibilityLabel={i18n.t('separatingBodyAndSleeves')}
-        imageAspectRatio={2979 / 1408}
+        imageAspectRatio={roundNeck ? 2144 / 1123 : 2979 / 1408}
       >
         <SeparatingSleevesVNeckCard
           styles={styles}

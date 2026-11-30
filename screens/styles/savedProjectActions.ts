@@ -1,6 +1,8 @@
 import type { NavigationProp, ParamListBase } from '@react-navigation/native';
 import i18n from '@/utils/translations';
 import introState from '@/state/introState';
+import { toRaglanStyleId } from '@/constants/samplePresets';
+import { raglanStyleLabel } from '@/utils/raglanStyleLabel';
 import { track } from '@/utils/analytics';
 
 /** Fields of a saved project's snapshot that the project lists read. */
@@ -22,8 +24,7 @@ export function savedProjectState(id: string): SavedProjectState | undefined {
 }
 
 export function projectMetaLabel(state: SavedProjectState) {
-  const styleLabel =
-    state.style === 'v-neck' ? i18n.t('vNeck') : i18n.t('regularCollar');
+  const styleLabel = raglanStyleLabel(state.style);
   const genderLabel =
     state.garmentFitFor === 'men'
       ? i18n.t('garmentFitForMen')
@@ -66,7 +67,7 @@ export function openSavedProject(
 ) {
   const state = savedProjectState(id);
   track('project_opened', {
-    style: state?.style === 'v-neck' ? 'v-neck' : 'regular',
+    style: toRaglanStyleId(state?.style),
     finished: Boolean(state?.introFinished),
     source: returnTo,
   });

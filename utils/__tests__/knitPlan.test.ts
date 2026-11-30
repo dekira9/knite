@@ -153,3 +153,42 @@ describe('knitPlan v-neck smoke', () => {
     expect(getKnitPlanRowInfo(source!, 1, 1).phaseId).toBe('raglanIncreases');
   });
 });
+
+describe('knitPlan round-neck', () => {
+  it('knits on the v-neck plan layout', () => {
+    const source = buildKnitPlanSource({
+      ...goldenAsIntro(),
+      style: 'round-neck',
+      introFinished: true,
+    });
+    expect(source?.style).toBe('v-neck');
+    expect(buildKnitPlan(source!).phases.length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('knitPlan round-neck neckband', () => {
+  it('keeps the same stitch count in every neckband row', () => {
+    const source = buildKnitPlanSource({
+      ...goldenAsIntro(),
+      style: 'round-neck',
+      introFinished: true,
+    });
+    expect(source?.straightNeckband).toBe(true);
+    const first = getNeckbandStitches(source!, 1);
+    const last = getNeckbandStitches(source!, source!.NRrezV);
+    expect(first).not.toBeNull();
+    expect(last).toBe(first);
+  });
+
+  it('v-neck neckband still gains the corner increases', () => {
+    const source = buildKnitPlanSource({
+      ...goldenAsIntro(),
+      style: 'v-neck',
+      introFinished: true,
+    });
+    expect(source?.straightNeckband).toBe(false);
+    const first = getNeckbandStitches(source!, 1)!;
+    const last = getNeckbandStitches(source!, source!.NRrezV)!;
+    expect(last).toBeGreaterThan(first);
+  });
+});

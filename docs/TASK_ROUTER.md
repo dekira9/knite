@@ -22,6 +22,8 @@ Grep the symbol or key first. Open **only** the files listed for your task.
 | `calculateIncreaseRows*V` | `screens/styles/input/result/increaseRowsVNeck.ts` |
 | `calculateVNeckIncreases01` … `22` | `screens/styles/input/result/vNeckCornerIncreases.ts` |
 | Barrel re-exports | `screens/styles/input/result/helpers.ts` |
+| Round (scoop) neck: curved neck-edge increases | `utils/neckIncreases.ts` (applied in `introState.syncRaglanFromSupabase`) |
+| Style id → layout / label | `constants/samplePresets.ts` (`usesVNeckLayout`, `raglanLayoutStyle`), `utils/raglanStyleLabel.ts` |
 
 ## Raglan chart screens (back / front / sleeve)
 

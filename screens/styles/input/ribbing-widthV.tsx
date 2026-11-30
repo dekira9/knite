@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import Slider from '@react-native-community/slider';
 import introState from '@/state/introState';
+import { hasStraightNeckband, toRaglanStyleId } from '@/constants/samplePresets';
 import onboardingState from '@/state/onboardingState';
 import i18n from '@/utils/translations';
 import { useNavigation } from '@react-navigation/native';
@@ -65,7 +66,7 @@ const RibbingWidthV: React.FC = observer(() => {
   const handleNext = () => {
     if (!canContinue) return;
     introState.setRibbingWidthV(localRibbingWidthV.toString());
-    trackMeasurementStep('ribbing_width', { style: 'v-neck' });
+    trackMeasurementStep('ribbing_width', { style: toRaglanStyleId(introState.style) });
     (navigation as any).navigate('LineraglanV');
   };
 
@@ -89,7 +90,11 @@ const RibbingWidthV: React.FC = observer(() => {
       }
     >
       <Image
-        source={require('@/assets/images/ribwidthV.svg')}
+        source={
+          hasStraightNeckband(introState.style)
+            ? require('@/assets/images/ribbingOV.png')
+            : require('@/assets/images/ribwidthV.svg')
+        }
         style={styles.image}
         contentFit="contain"
       />

@@ -1428,3 +1428,24 @@ export const deleteProjectWithCounterConfirm = {
   sv: "Ta bort det här projektet? Dess varvräknare tas också bort.",
   tr: "Bu proje silinsin mi? Sıra sayacı da silinecek.",
 };
+
+export const roundNeck = {
+  en: "Scoop Neck",
+  ar: "رقبة دائرية عميقة",
+  bg: "Дълбоко кръгло деколте",
+  cs: "Hluboký kulatý výstřih",
+  fi: "Syvä pyöreä pääntie",
+  fr: "Col rond profond",
+  de: "Tiefer Rundausschnitt",
+  ja: "深めのラウンドネック",
+  ko: "깊은 라운드넥",
+  lt: "Gili apvali iškirptė",
+  no: "Dyp rund hals",
+  pl: "Głęboki okrągły dekolt",
+  pt: "Decote redondo profundo",
+  ru: "Глубокий округлый вырез",
+  sk: "Hlboký okrúhly výstrih",
+  es: "Escote redondo profundo",
+  sv: "Djup rund halsringning",
+  tr: "Derin yuvarlak yaka",
+};

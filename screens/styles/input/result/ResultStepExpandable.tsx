@@ -14,6 +14,8 @@ type Props = {
   children: React.ReactNode;
   /** Source width / height — keeps the preview full-width like Step 2. */
   imageAspectRatio?: number;
+  /** Preview card background; defaults to the switcher beige. */
+  previewBackgroundColor?: string;
 };
 
 /**
@@ -25,13 +27,17 @@ export default function ResultStepExpandable({
   accessibilityLabel,
   children,
   imageAspectRatio = DEFAULT_IMAGE_ASPECT_RATIO,
+  previewBackgroundColor,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
 
   if (!expanded) {
     return (
       <TouchableOpacity
-        style={styles.preview}
+        style={[
+          styles.preview,
+          previewBackgroundColor ? { backgroundColor: previewBackgroundColor } : null,
+        ]}
         onPress={() => setExpanded(true)}
         activeOpacity={0.85}
         accessibilityRole="button"

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import introState from '@/state/introState';
+import { toRaglanStyleId } from '@/constants/samplePresets';
 import { observer } from 'mobx-react-lite';
 import i18n from '@/utils/translations';
 import { computeVNeckIncreasePrecompute } from './useVNeckIncreasePrecompute';
@@ -35,7 +36,7 @@ export default observer(function VNeckResult() {
   const resultViewed = useRef(false);
 
   useEffect(() => {
-    const style = introState.style === 'v-neck' ? 'v-neck' : 'regular';
+    const style = toRaglanStyleId(introState.style);
     const sample = introState.usesSampleMeasurements;
     if (!resultViewed.current) {
       resultViewed.current = true;

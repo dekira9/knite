@@ -7,6 +7,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import i18n from '@/utils/translations';
 import introState from '@/state/introState';
+import { toRaglanStyleId, usesVNeckLayout } from '@/constants/samplePresets';
 import rowCounterState from '@/state/rowCounterState';
 import { savedProjectName } from '@/state/knitPlanProjectSync';
 import { buildKnitPlanSource } from '@/utils/knitPlan';
@@ -50,7 +51,7 @@ export default observer(function ResultScreen() {
       projectId,
       source: planSource,
     });
-    const style = introState.style === 'v-neck' ? 'v-neck' : 'regular';
+    const style = toRaglanStyleId(introState.style);
     track('knit_plan_started', { style, existing: alreadyStarted != null });
     navigation.navigate('Counter', { counterId: id });
   };
@@ -58,7 +59,7 @@ export default observer(function ResultScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.result}>
-        {introState.style === 'v-neck' ? <VNeckResult /> : <RegularResult />}
+        {usesVNeckLayout(introState.style) ? <VNeckResult /> : <RegularResult />}
       </View>
       {source != null ? (
         <View style={styles.bar}>

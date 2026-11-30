@@ -2,6 +2,8 @@ import React from 'react';
 import { View, ScrollView } from 'react-native';
 import introState from '@/state/introState';
 import { observer } from 'mobx-react-lite';
+import { hasStraightNeckband } from '@/constants/samplePresets';
+import { parseVNeckIncreaseRows } from './vNeckFrontGridParts/calc';
 
 import { RAGLAN_CHART_IDS } from './chartIds';
 import { RaglanChartRowToolbar } from './RaglanChartRowToolbar';
@@ -40,6 +42,12 @@ const App = observer(() => {
     LsV,
   } = introState;
 
+  const straightNeckband = hasStraightNeckband(introState.style);
+  // Round neck: band pieces match the front curve sections (stitches per row pair).
+  const roundNeckIncreases = straightNeckband
+    ? parseVNeckIncreaseRows(introState.resultStringV).filter((k) => k > 0)
+    : null;
+
   const { highlightedRow, highlightNextRow, highlightPreviousRow } =
     useRibbingVHighlight(NRrezV);
 
@@ -54,6 +62,7 @@ const App = observer(() => {
     RowPribRV3,
     RowPribRVz,
     SV,
+    straight: straightNeckband,
   });
 
   const stopStitchCount = computeStopStitchCount(
@@ -70,7 +79,7 @@ const App = observer(() => {
   const line3Transform = buildLine3Transform(NRrezV, KV, angleInDegrees);
   const line4Transform = buildLine4Transform(NRrezV, KV, angleInDegrees);
 
-  if (!SpribVcorn) {
+  if (!SpribVcorn && !straightNeckband) {
     return <RibbingVMissingSpribWarning />;
   }
 
@@ -79,13 +88,12 @@ const App = observer(() => {
       <View style={styles.scrollContainer}>
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
           <RibbingVLegend />
-          <VCollarIncreaseGuide />
+          {straightNeckband ? null : <VCollarIncreaseGuide />}
           <RibbingVChartGrid
             NRrezV={NRrezV}
             SaV={SaV}
             KV={KV}
             SFrontV={SFrontV}
-            SV={SV}
             SpribVcorn={SpribVcorn}
             highlightedRow={highlightedRow}
             collarIncreaseInput={collarIncreaseInput}
@@ -95,6 +103,7 @@ const App = observer(() => {
             rightSleeveTransform={rightSleeveTransform}
             line3Transform={line3Transform}
             line4Transform={line4Transform}
+            roundNeckIncreases={roundNeckIncreases}
           />
         </ScrollView>
       </View>

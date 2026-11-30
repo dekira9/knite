@@ -13,7 +13,7 @@ alwaysApply: false
 
 ## When fixing a bug
 
-1. Identify `regular` vs `v-neck` from `introState.style`.
+1. Identify the layout from `introState.style` (`usesVNeckLayout`: `round-neck` uses the v-neck screens).
 2. **Raglan increase rows** on back/front/sleeve charts → `increaseRowSelection.ts` + `increaseArrayRenderers.tsx` first.
 3. **V-neck front shaping** on front chart → `vNeckFrontGrid.tsx`.
 4. **V-neck collar chart** increases → `ribbingVCollarGrid.ts`.

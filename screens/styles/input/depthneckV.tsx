@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-nativ
 import Slider from '@react-native-community/slider';
 import { Image } from 'expo-image';
 import introState from '@/state/introState';
+import { hasStraightNeckband, toRaglanStyleId } from '@/constants/samplePresets';
 import onboardingState from '@/state/onboardingState';
 import { observer } from 'mobx-react-lite';
 import i18n from '@/utils/translations';
@@ -114,8 +115,8 @@ const DepthNeckV = () => {
     introState.setDepthNeckV(actualValue);
     introState.markMeasurementsCustom();
     introState.setIntroFinished(true);
-    trackMeasurementStep('neck_depth', { style: 'v-neck' });
-    track('measurements_completed', { style: 'v-neck' });
+    trackMeasurementStep('neck_depth', { style: toRaglanStyleId(introState.style) });
+    track('measurements_completed', { style: toRaglanStyleId(introState.style) });
     (navigation as any).navigate('Result');
   };
 
@@ -139,7 +140,11 @@ const DepthNeckV = () => {
       }
     >
       <Image
-        source={require('@/assets/images/neckdepthV.png')}
+        source={
+          hasStraightNeckband(introState.style)
+            ? require('@/assets/images/neckdepthOV.png')
+            : require('@/assets/images/neckdepthV.png')
+        }
         style={styles.image}
         contentFit="contain"
       />

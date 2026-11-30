@@ -10,6 +10,8 @@ import IncreaseOptionSection from './IncreaseOptionSection';
 import RaglanPartRow from './RaglanPartRow';
 import ResultChartRow from './ResultChartRow';
 import FrontV from './FrontV';
+import introState from '@/state/introState';
+import { hasStraightNeckband } from '@/constants/samplePresets';
 import { RESULT_COLORS, resultCardStyles, resultTypography } from './resultSharedStyles';
 
 interface Step2AddingStitchesVProps {
@@ -42,6 +44,7 @@ const Step2AddingStitchesV = observer(({
   handleScrollToTop1,
 }: Step2AddingStitchesVProps) => {
   const navigation = useNavigation();
+  const roundNeck = hasStraightNeckband(introState.style);
 
   const navigateToBackV = () => {
     (navigation as any).navigate('Raglan', { screen: 'Back' });
@@ -60,7 +63,11 @@ const Step2AddingStitchesV = observer(({
       <ResultStepTitle step={2} titleKey="increases" />
 
       <ResultStepExpandable
-        previewSource={require('@/assets/images/increasesV.png')}
+        previewSource={
+          roundNeck
+            ? require('@/assets/images/increasesOV.png')
+            : require('@/assets/images/increasesV.png')
+        }
         accessibilityLabel={i18n.t('increases')}
       >
         <View style={resultCardStyles.card}>

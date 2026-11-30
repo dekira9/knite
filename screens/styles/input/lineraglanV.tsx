@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-nativ
 import Slider from '@react-native-community/slider';
 import { Image } from 'expo-image';
 import introState from '@/state/introState';
+import { hasStraightNeckband, toRaglanStyleId } from '@/constants/samplePresets';
 import { observer } from 'mobx-react-lite';
 import i18n from '@/utils/translations';
 import { useNavigation } from '@react-navigation/native';
@@ -66,7 +67,7 @@ const LineraglanV = () => {
     if (!canContinue) return;
     const nextValue = Math.min(KmaxV, Math.max(Kmin, parseInt(sliderValue, 10)));
     introState.setRaglanLineWidthV(nextValue);
-    trackMeasurementStep('raglan_line', { style: 'v-neck' });
+    trackMeasurementStep('raglan_line', { style: toRaglanStyleId(introState.style) });
     (navigation as any).navigate('DepthNeckV');
   };
 
@@ -90,7 +91,11 @@ const LineraglanV = () => {
       }
     >
       <Image
-        source={require('@/assets/images/LineRaglanV.png')}
+        source={
+          hasStraightNeckband(introState.style)
+            ? require('@/assets/images/LineRaglanOV.png')
+            : require('@/assets/images/LineRaglanV.png')
+        }
         style={styles.image}
         contentFit="contain"
       />

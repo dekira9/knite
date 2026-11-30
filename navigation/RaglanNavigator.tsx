@@ -9,6 +9,7 @@ import { useColorScheme } from '../hooks/useColorScheme';
 import i18n from '../utils/translations';
 import { setTabBarExtrasMode, clearTabBarExtrasModeIf } from './editParametersTabVisibility';
 import introState from '@/state/introState';
+import { toRaglanStyleId } from '@/constants/samplePresets';
 import { track } from '@/utils/analytics';
 
 import RaglanIndexScreen from '@/screens/styles/raglan/index';
@@ -22,7 +23,7 @@ const Stack = createStackNavigator();
 function trackChartOpened(chart: 'ribbing' | 'back' | 'front' | 'sleeve') {
   track('chart_opened', {
     chart,
-    style: introState.style === 'v-neck' ? 'v-neck' : 'regular',
+    style: toRaglanStyleId(introState.style),
   });
 }
 

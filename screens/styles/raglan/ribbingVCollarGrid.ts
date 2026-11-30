@@ -13,6 +13,8 @@ export type RibbingVIncreaseInput = {
   rowPribRV2: number;
   rowPribRV3: number;
   rowPribRVz: number;
+  /** Straight neckband (`round-neck`): no corner increases, every row keeps `sv`. */
+  straight?: boolean;
 };
 
 export type RibbingVIncreaseResult = {
@@ -22,6 +24,9 @@ export type RibbingVIncreaseResult = {
 
 export function selectVNeckCollarIncreases(input: RibbingVIncreaseInput): RibbingVIncreaseResult {
   const { nrRezV, spribVcorn, rowPribRV1, rowPribRV2, rowPribRV3, rowPribRVz } = input;
+  if (input.straight) {
+    return { increases: Array.from({ length: Math.max(nrRezV, 0) }, () => 0), resultString: '' };
+  }
   let increases: number[] = [];
   let resultString = '';
 
@@ -69,7 +74,7 @@ export function computeRibbingVCellCounts(
   const { nrRezV, spribVcorn, sv } = input;
   const totalRows = nrRezV + 1;
 
-  if (!nrRezV || !spribVcorn || !sv || totalRows <= 1) {
+  if (!nrRezV || (!spribVcorn && !input.straight) || !sv || totalRows <= 1) {
     return undefined;
   }
 

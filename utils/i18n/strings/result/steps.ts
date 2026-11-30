@@ -915,3 +915,24 @@ export const drawingGuideSlide5 = {
   lt: "Apverskite darbą ir pereikite į kairę pusę. Megzkite priekinės dalies R antrą eilutę iki raglano linijos. Toliau megzkite rankoves, nugarą ir raglano linijas mėlynos rodyklės kryptimi iki mezgimo pradžios.",
   pl: "Odwróć robótkę i przejdź na lewą stronę. Rób drugi rząd przodu części R do linii reglanu. Następnie rób rękawy, tył i linie reglanu w kierunku niebieskiej strzałki do początku robienia.",
 };
+
+export const step1RoundNeckStraightHint = {
+  en: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  ar: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  bg: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  cs: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  fi: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  fr: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  de: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  ja: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  ko: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  lt: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  no: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  pl: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  pt: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  ru: "Вяжите бейку прямо: без прибавок по переду, количество петель во всех рядах одинаковое.",
+  sk: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  es: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  sv: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+  tr: "Knit the neckband straight: no increases at the front, the stitch count stays the same in every row.",
+};

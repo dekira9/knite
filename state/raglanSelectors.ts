@@ -1,7 +1,8 @@
-import type { RaglanStyleId } from '@/constants/samplePresets';
+import { raglanLayoutStyle, type RaglanLayoutStyle } from '@/constants/samplePresets';
 
 /** Active style for variant field lookup. */
-export type RaglanVariantStyle = RaglanStyleId;
+/** Field set (`round-neck` reads the v-neck fields). */
+export type RaglanVariantStyle = RaglanLayoutStyle;
 
 /** Combined increase scheme ids — digits match legacy `resultString**` keys. */
 export const IncreaseScheme = {
@@ -275,7 +276,7 @@ export function pickRaglanVariant(
 
 /** Metrics shared across both neckline styles. */
 export function pickRaglanShared(state: RaglanStateSlice): RaglanSharedMetrics {
-  const style = (state.style as RaglanVariantStyle | undefined) ?? 'regular';
+  const style = raglanLayoutStyle(state.style as string | undefined);
   const ribbingKey = style === 'v-neck' ? 'ribbingWidthV' : 'ribbingWidth';
   const raglanSliderKey = style === 'v-neck' ? 'raglanLineWidthV' : 'raglanLineWidth';
 
@@ -334,7 +335,7 @@ export function pickRaglanVNeckShaping(state: RaglanStateSlice): RaglanVNeckShap
 
 /** Resolve active style from introState (`style` field). */
 export function activeRaglanStyle(state: RaglanStateSlice): RaglanVariantStyle {
-  return state.style === 'v-neck' ? 'v-neck' : 'regular';
+  return raglanLayoutStyle(state.style as string | undefined);
 }
 
 /** Variant metrics for whichever style is currently selected. */

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import introState from '@/state/introState';
+import { usesVNeckLayout } from '@/constants/samplePresets';
 import { pickIncreaseType } from '@/utils/knitPlan';
 import type { RaglanChartId } from './chartIds';
 
@@ -11,7 +12,7 @@ export function useRaglanChartState(
   const [selectedIncreaseType, setSelectedIncreaseTypeLocal] = useState(() =>
     pickIncreaseType(
       usedIncreaseTypes,
-      introState.style === 'v-neck'
+      usesVNeckLayout(introState.style)
         ? introState.selectedIncreaseTypeV
         : introState.selectedIncreaseType,
     ),

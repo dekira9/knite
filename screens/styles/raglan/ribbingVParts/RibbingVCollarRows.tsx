@@ -28,7 +28,7 @@ export function RibbingVCollarRows({
   const _numCols = sv;
   const _cellCounts = computeRibbingVCellCounts(highlightedRow, collarIncreaseInput);
 
-  if (!nrRezV || !spribVcorn || !sv || numRows <= 0) {
+  if (!nrRezV || (!spribVcorn && !collarIncreaseInput.straight) || !sv || numRows <= 0) {
     return <Text>Загрузка данных...</Text>;
   }
 

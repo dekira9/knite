@@ -12,6 +12,8 @@ import { observer } from 'mobx-react-lite';
 import onboardingState from '@/state/onboardingState';
 import i18n from '@/utils/translations';
 import ZoomableImage from './ZoomableImage';
+import introState from '@/state/introState';
+import { hasStraightNeckband } from '@/constants/samplePresets';
 
 const SLIDES = [
   { key: 'frontV1', source: require('@/assets/images/frontV1.png') },
@@ -21,19 +23,28 @@ const SLIDES = [
   { key: 'frontV4', source: require('@/assets/images/frontV4.png') },
 ];
 
+const SLIDES_ROUND_NECK = [
+  { key: 'frontV1', source: require('@/assets/images/frontOV1.png') },
+  { key: 'frontV2', source: require('@/assets/images/frontOV2.png') },
+  { key: 'frontV23', source: require('@/assets/images/frontOV23.png') },
+  { key: 'frontV3', source: require('@/assets/images/frontOV3.png') },
+  { key: 'frontV4', source: require('@/assets/images/frontOV4.png') },
+];
+
 /** Near full width of the result card; taller so diagrams read larger. */
 const SLIDE_WIDTH = Dimensions.get('window').width - 36;
 const SLIDE_HEIGHT = Math.round(SLIDE_WIDTH * 1.05);
 
 export default observer(function FrontVUnderstandingCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const slides = hasStraightNeckband(introState.style) ? SLIDES_ROUND_NECK : SLIDES;
   // Re-render when language changes so caption updates.
   void onboardingState.language;
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const x = event.nativeEvent.contentOffset.x;
     const index = Math.round(x / SLIDE_WIDTH);
-    if (index !== currentIndex && index >= 0 && index < SLIDES.length) {
+    if (index !== currentIndex && index >= 0 && index < slides.length) {
       setCurrentIndex(index);
     }
   };
@@ -50,7 +61,7 @@ export default observer(function FrontVUnderstandingCarousel() {
         style={styles.carousel}
         contentContainerStyle={styles.carouselContent}
       >
-        {SLIDES.map((slide) => (
+        {slides.map((slide) => (
           <View key={slide.key} style={styles.slideContainer}>
             <ZoomableImage
               source={slide.source}
@@ -78,7 +89,7 @@ export default observer(function FrontVUnderstandingCarousel() {
       ) : null}
 
       <View style={styles.pagination}>
-        {SLIDES.map((slide, index) => (
+        {slides.map((slide, index) => (
           <View
             key={slide.key}
             style={[styles.dot, currentIndex === index && styles.dotActive]}

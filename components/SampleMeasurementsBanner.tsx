@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { observer } from 'mobx-react-lite';
 import introState from '@/state/introState';
+import { raglanStyleLabel } from '@/utils/raglanStyleLabel';
+import { usesVNeckLayout } from '@/constants/samplePresets';
 import onboardingState from '@/state/onboardingState';
 import i18n from '@/utils/translations';
 
@@ -32,9 +34,9 @@ type ParamRow = { label: string; value: string };
 const SampleMeasurementsBanner = observer(() => {
   const [projectNameDraft, setProjectNameDraft] = useState<string | null>(null);
   const isMetric = onboardingState.measurementSystem === 'metric';
-  const isVNeck = introState.style === 'v-neck';
+  const isVNeck = usesVNeckLayout(introState.style);
   const isSample = introState.usesSampleMeasurements;
-  const styleLabel = isVNeck ? i18n.t('vNeck') : i18n.t('regularCollar');
+  const styleLabel = raglanStyleLabel(introState.style);
   const projectNameValue =
     projectNameDraft !== null ? projectNameDraft : introState.projectName;
 

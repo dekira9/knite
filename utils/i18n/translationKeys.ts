@@ -392,5 +392,7 @@ export const TRANSLATION_KEYS = [
   "sleeveCounterErrorStraightTooLong",
   "sleeveCounterErrorTooSteep",
   "stepsCounterStartStitchesShort",
+  "roundNeck",
+  "step1RoundNeckStraightHint",
 ] as const;
 export type TranslationKey = (typeof TRANSLATION_KEYS)[number];

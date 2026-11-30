@@ -19,6 +19,8 @@ export function buildCollarIncreaseInput(fields: {
   RowPribRV3: number;
   RowPribRVz: number;
   SV: number;
+  /** Straight neckband (`round-neck`): front keeps `SV + SpribVcorn` (= `SVfront`) every row. */
+  straight?: boolean;
 }): RibbingVCollarIncreaseInput {
   return {
     nrRezV: fields.NRrezV,
@@ -27,7 +29,8 @@ export function buildCollarIncreaseInput(fields: {
     rowPribRV2: fields.RowPribRV2,
     rowPribRV3: fields.RowPribRV3,
     rowPribRVz: fields.RowPribRVz,
-    sv: fields.SV,
+    sv: fields.straight ? fields.SV + fields.SpribVcorn : fields.SV,
+    straight: fields.straight,
   };
 }
 

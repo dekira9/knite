@@ -8,7 +8,8 @@ import {
 } from "@/utils/calculateRaglanCoreRemote";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import onboardingState from "@/state/onboardingState";
-import { SAMPLE_MEASUREMENTS, type RaglanStyleId } from "@/constants/samplePresets";
+import { SAMPLE_MEASUREMENTS, type RaglanStyleId, usesVNeckLayout } from "@/constants/samplePresets";
+import { neckIncreasesStringForStyle } from "@/utils/neckIncreases";
 import {
   applyPersistedIntroState,
   pickPersistedIntroState,
@@ -235,7 +236,7 @@ const IntroState = types
     },
     /** Remembers the chosen increase scheme for the current style (charts + knit plan). */
     setSelectedIncreaseType(type: string) {
-      if (self.style === 'v-neck') {
+      if (usesVNeckLayout(self.style)) {
         if (self.selectedIncreaseTypeV === type) {
           return;
         }
@@ -521,7 +522,16 @@ const IntroState = types
         return false;
       }
 
-      this.setRaglanData(result);
+      // Round neck: same math as v-neck, neck-edge increases redistributed along a curve.
+      this.setRaglanData({
+        ...result,
+        resultStringV: neckIncreasesStringForStyle(
+          self.style,
+          result.resultStringV,
+          result.SVfront,
+          result.NHV,
+        ),
+      });
       return true;
     },
     async persistState() {

@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import introState from '@/state/introState';
+import { usesVNeckLayout } from '@/constants/samplePresets';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import i18n from '@/utils/translations';
@@ -45,7 +46,7 @@ function IntroProgress({ currentRouteName }: IntroProgressProps) {
   const theme = colorScheme === 'dark' ? 'dark' : 'light';
   const isDark = theme === 'dark';
   const steps =
-    introState.style === 'v-neck' ? INTRO_STEPS_V_NECK : INTRO_STEPS_REGULAR;
+    usesVNeckLayout(introState.style) ? INTRO_STEPS_V_NECK : INTRO_STEPS_REGULAR;
 
   const insets = useSafeAreaInsets();
   const currentStep = steps.indexOf(currentRouteName ?? '');
