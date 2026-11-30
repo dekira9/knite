@@ -1,5 +1,8 @@
 import { StyleSheet } from 'react-native';
 
+/** Slate blue-grey background behind the round-neck step preview pictures. */
+export const ROUND_NECK_PREVIEW_BACKGROUND = '#7a8b94';
+
 export const RESULT_COLORS = {
   textPrimary: '#1A1A1A',
   textSecondary: '#6b7280',

@@ -12,7 +12,12 @@ import ResultChartRow from './ResultChartRow';
 import FrontV from './FrontV';
 import introState from '@/state/introState';
 import { hasStraightNeckband } from '@/constants/samplePresets';
-import { RESULT_COLORS, resultCardStyles, resultTypography } from './resultSharedStyles';
+import {
+  RESULT_COLORS,
+  ROUND_NECK_PREVIEW_BACKGROUND,
+  resultCardStyles,
+  resultTypography,
+} from './resultSharedStyles';
 
 interface Step2AddingStitchesVProps {
   results: any;
@@ -69,6 +74,7 @@ const Step2AddingStitchesV = observer(({
             : require('@/assets/images/increasesV.png')
         }
         accessibilityLabel={i18n.t('increases')}
+        previewBackgroundColor={roundNeck ? ROUND_NECK_PREVIEW_BACKGROUND : undefined}
       >
         <View style={resultCardStyles.card}>
           <View style={styles.stepHeader}>

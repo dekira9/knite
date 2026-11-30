@@ -1,6 +1,7 @@
 import React from 'react';
 import i18n from '@/utils/translations';
 import ResultStepExpandable from './ResultStepExpandable';
+import { ROUND_NECK_PREVIEW_BACKGROUND } from './resultSharedStyles';
 
 type Props = {
   variant: 'regular' | 'v-neck' | 'round-neck';
@@ -19,9 +20,8 @@ const COLLAR_ASPECT_RATIOS = {
   'round-neck': 1009 / 999,
 } as const;
 
-/** Muted grey-green background for the round-neck collar preview. */
 const COLLAR_BACKGROUNDS: Partial<Record<Props['variant'], string>> = {
-  'round-neck': '#bbc1bd',
+  'round-neck': ROUND_NECK_PREVIEW_BACKGROUND,
 };
 
 /** Step 1 collar preview → calculation. */
