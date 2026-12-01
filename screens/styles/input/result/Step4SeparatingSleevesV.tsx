@@ -4,7 +4,6 @@ import { observer } from 'mobx-react-lite';
 import i18n from '@/utils/translations';
 import ResultStepTitle from './ResultStepTitle';
 import ResultStepExpandable from './ResultStepExpandable';
-import { ROUND_NECK_PREVIEW_BACKGROUND } from './resultSharedStyles';
 import { step4SeparatingSleevesStylesVNeck } from './Step4SeparatingSleevesParts/stylesVNeck';
 import { SeparatingSleevesVNeckCard } from './Step4SeparatingSleevesParts/SeparatingSleevesVNeckCard';
 import introState from '@/state/introState';
@@ -35,7 +34,6 @@ const Step4SeparatingSleevesV = observer(({
             : require('@/assets/images/v-neck.png')
         }
         accessibilityLabel={i18n.t('separatingBodyAndSleeves')}
-        previewBackgroundColor={roundNeck ? ROUND_NECK_PREVIEW_BACKGROUND : undefined}
         imageAspectRatio={roundNeck ? 2144 / 1123 : 2979 / 1408}
       >
         <SeparatingSleevesVNeckCard

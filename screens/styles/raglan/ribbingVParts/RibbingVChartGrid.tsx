@@ -49,11 +49,12 @@ export function RibbingVChartGrid({
   const roundNeckband =
     roundNeckIncreases && roundNeckIncreases.length > 0 ? roundNeckIncreases : null;
   // Round neck, in the coordinates of the slot after the left raglan line: (0, 0) is that line's
-  // cast-on corner (it is rotated about it); the band starts a little past the line's front edge.
+  // cast-on corner (it is rotated about it); the band's first cast-on corner sits on x = 0 below it.
   const sinA = Math.sin((angleInDegrees * Math.PI) / 180);
   const cosA = Math.cos((angleInDegrees * Math.PI) / 180);
   const roundNeckbandFrame = {
     start: { x: -bandHeight * sinA, y: bandHeight * cosA },
+    edgeX: 0,
     centreX: frontHalfWidth,
     raglanAcross: { x: sinA, y: -cosA },
     raglanGap: Math.max(4, Lc / 2),

@@ -1,7 +1,6 @@
 import React from 'react';
 import i18n from '@/utils/translations';
 import ResultStepExpandable from './ResultStepExpandable';
-import { ROUND_NECK_PREVIEW_BACKGROUND } from './resultSharedStyles';
 
 type Props = {
   variant: 'regular' | 'v-neck' | 'round-neck';
@@ -20,10 +19,6 @@ const COLLAR_ASPECT_RATIOS = {
   'round-neck': 1009 / 999,
 } as const;
 
-const COLLAR_BACKGROUNDS: Partial<Record<Props['variant'], string>> = {
-  'round-neck': ROUND_NECK_PREVIEW_BACKGROUND,
-};
-
 /** Step 1 collar preview → calculation. */
 export default function Step1CollarExpandable({ variant, children }: Props) {
   return (
@@ -31,7 +26,6 @@ export default function Step1CollarExpandable({ variant, children }: Props) {
       previewSource={COLLAR_IMAGES[variant]}
       accessibilityLabel={i18n.t('collarKnitting')}
       imageAspectRatio={COLLAR_ASPECT_RATIOS[variant]}
-      previewBackgroundColor={COLLAR_BACKGROUNDS[variant]}
     >
       {children}
     </ResultStepExpandable>

@@ -4,6 +4,7 @@ import { Image, type ImageSource } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import i18n from '@/utils/translations';
 import { Colors } from '@/constants/Colors';
+import { STEP_PREVIEW_BACKGROUND } from './resultSharedStyles';
 
 /** Default matches Step 2 preview assets (increasesO/V.png). */
 const DEFAULT_IMAGE_ASPECT_RATIO = 1647 / 1180;
@@ -14,12 +15,10 @@ type Props = {
   children: React.ReactNode;
   /** Source width / height — keeps the preview full-width like Step 2. */
   imageAspectRatio?: number;
-  /** Preview card background; defaults to the switcher beige. */
-  previewBackgroundColor?: string;
 };
 
 /**
- * Collapsed: illustration on switcher-style background.
+ * Collapsed: illustration on STEP_PREVIEW_BACKGROUND.
  * Tap to reveal the step calculation card (preview hides).
  */
 export default function ResultStepExpandable({
@@ -27,17 +26,13 @@ export default function ResultStepExpandable({
   accessibilityLabel,
   children,
   imageAspectRatio = DEFAULT_IMAGE_ASPECT_RATIO,
-  previewBackgroundColor,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
 
   if (!expanded) {
     return (
       <TouchableOpacity
-        style={[
-          styles.preview,
-          previewBackgroundColor ? { backgroundColor: previewBackgroundColor } : null,
-        ]}
+        style={styles.preview}
         onPress={() => setExpanded(true)}
         activeOpacity={0.85}
         accessibilityRole="button"
@@ -75,7 +70,7 @@ export default function ResultStepExpandable({
 
 const styles = StyleSheet.create({
   preview: {
-    backgroundColor: '#F4EFEC',
+    backgroundColor: STEP_PREVIEW_BACKGROUND,
     borderRadius: 20,
     paddingTop: 20,
     paddingBottom: 14,

@@ -1,4 +1,4 @@
-// Round-neck front neckband for the ribbing chart: pieces along the neck curve (see roundNeckband.ts).
+// Round-neck front neckband for the ribbing chart: blocks along the neck curve (see roundNeckband.ts).
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import Svg, { G, Path, Text as SvgText } from 'react-native-svg';
@@ -24,12 +24,14 @@ function cellsPath(cells: NeckbandCell[]): string {
 }
 
 export function RibbingRoundNeckband({ highlightedRow, ...input }: Props) {
-  const { increases, start, centreX, raglanAcross, raglanGap, rows, rowHeight, stitchWidth } = input;
+  const { increases, start, edgeX, centreX, raglanAcross, raglanGap, rows, rowHeight, stitchWidth } =
+    input;
   const geometry = useMemo(
     () =>
       buildRoundNeckband({
         increases,
         start,
+        edgeX,
         centreX,
         raglanAcross,
         raglanGap,
@@ -38,16 +40,13 @@ export function RibbingRoundNeckband({ highlightedRow, ...input }: Props) {
         stitchWidth,
       }),
     // Points are rebuilt on every render: depend on their numbers.
-    [increases, start.x, start.y, centreX, raglanAcross?.x, raglanAcross?.y, raglanGap, rows, rowHeight, stitchWidth],
+    [increases, start.x, start.y, edgeX, centreX, raglanAcross?.x, raglanAcross?.y, raglanGap, rows, rowHeight, stitchWidth],
   );
 
   const staticPaths = useMemo(
     () => ({
       body: cellsPath(geometry.cells.filter((cell) => cell.row >= 0)),
       castOn: cellsPath(geometry.cells.filter((cell) => cell.row === -1)),
-      separators: geometry.separators
-        .map(([a, b]) => `M${a.x.toFixed(2)},${a.y.toFixed(2)}L${b.x.toFixed(2)},${b.y.toFixed(2)}`)
-        .join(''),
     }),
     [geometry],
   );
@@ -78,7 +77,6 @@ export function RibbingRoundNeckband({ highlightedRow, ...input }: Props) {
           {highlightPath ? (
             <Path d={highlightPath} fill={HIGHLIGHT_FILL} stroke="black" strokeWidth={0.5} />
           ) : null}
-          <Path d={staticPaths.separators} stroke="black" strokeWidth={1.5} />
           {geometry.labels.map((label, i) => (
             <SvgText
               key={i}

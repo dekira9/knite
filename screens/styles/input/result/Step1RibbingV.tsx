@@ -46,17 +46,22 @@ const Step1RibbingV = observer(({
 
   // Round neck: the neckband is knit straight, the front keeps SVfront stitches every row.
   const straightNeckband = hasStraightNeckband(introState.style);
-  const frontSegmentStitches = straightNeckband ? results.SVfront : results.SV;
   const startStitches = straightNeckband
     ? results.SOcutV + results.SpribVcorn * 2
     : results.SOcutV;
   const endStitches = results.SOcutV + results.SpribVcorn * 2;
 
-  const cornerIncreaseSegments: CollarSegment[] = straightNeckband
-    ? []
+  // V-neck: two front halves with the corner increases between them.
+  // Round neck: no corner, so the whole front (SVfront per half) is one section.
+  const frontSegments: CollarSegment[] = straightNeckband
+    ? [
+        { kind: 'stitch', labelKey: 'front', topColor: RESULT_COLORS.front, bottomColor: RESULT_COLORS.lastRowCollar, value: results.SVfront * 2 },
+      ]
     : [
+        { kind: 'stitch', labelKey: 'front', topColor: RESULT_COLORS.front, bottomColor: RESULT_COLORS.lastRowCollar, value: results.SV },
         { kind: 'increase', labelKey: 'adding', value: results.SpribVcorn },
         { kind: 'increase', labelKey: 'adding', value: results.SpribVcorn },
+        { kind: 'stitch', labelKey: 'front', topColor: RESULT_COLORS.front, bottomColor: RESULT_COLORS.lastRowCollar, value: results.SV },
       ];
 
   const collarSegments: CollarSegment[] = [
@@ -67,9 +72,7 @@ const Step1RibbingV = observer(({
     { kind: 'stitch', labelKey: 'raglan', topColor: RESULT_COLORS.raglan, bottomColor: RESULT_COLORS.lastRowCollar, value: results.KV },
     { kind: 'stitch', labelKey: 'sleeve', topColor: RESULT_COLORS.sleeve, bottomColor: RESULT_COLORS.lastRowCollar, value: results.SaV },
     { kind: 'stitch', labelKey: 'raglan', topColor: RESULT_COLORS.raglan, bottomColor: RESULT_COLORS.lastRowCollar, value: results.KV },
-    { kind: 'stitch', labelKey: 'front', topColor: RESULT_COLORS.front, bottomColor: RESULT_COLORS.lastRowCollar, value: frontSegmentStitches },
-    ...cornerIncreaseSegments,
-    { kind: 'stitch', labelKey: 'front', topColor: RESULT_COLORS.front, bottomColor: RESULT_COLORS.lastRowCollar, value: frontSegmentStitches },
+    ...frontSegments,
   ];
 
   const spribRatio = Math.floor(SpribVcorn / NRrezV);

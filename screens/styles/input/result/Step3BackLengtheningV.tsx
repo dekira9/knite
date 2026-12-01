@@ -5,7 +5,6 @@ import i18n from '@/utils/translations';
 import { Colors } from '@/constants/Colors';
 import ResultStepTitle from './ResultStepTitle';
 import ResultStepExpandable from './ResultStepExpandable';
-import { ROUND_NECK_PREVIEW_BACKGROUND } from './resultSharedStyles';
 import { step3ColorsWithPrimary } from './Step3BackLengtheningParts/colors';
 import { step3BackLengtheningStylesVNeck } from './Step3BackLengtheningParts/stylesVNeck';
 import { BackLengtheningCard } from './Step3BackLengtheningParts/BackLengtheningCard';
@@ -43,7 +42,6 @@ const Step3BackLengtheningV = observer(({
             : require('@/assets/images/backLengV.png')
         }
         accessibilityLabel={i18n.t('backLengthening')}
-        previewBackgroundColor={roundNeck ? ROUND_NECK_PREVIEW_BACKGROUND : undefined}
         imageAspectRatio={roundNeck ? 1647 / 1363 : 1647 / 1366}
       >
         <BackLengtheningCard

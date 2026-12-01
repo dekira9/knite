@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
-/** Slate blue-grey background behind the round-neck step preview pictures. */
-export const ROUND_NECK_PREVIEW_BACKGROUND = '#7a8b94';
+/** Slate blue-grey background behind the knit plan step preview pictures (steps 1–4, every style). */
+export const STEP_PREVIEW_BACKGROUND = '#7a8b94';
 
 export const RESULT_COLORS = {
   textPrimary: '#1A1A1A',
