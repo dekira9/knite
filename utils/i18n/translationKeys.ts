@@ -394,5 +394,15 @@ export const TRANSLATION_KEYS = [
   "stepsCounterStartStitchesShort",
   "roundNeck",
   "step1RoundNeckStraightHint",
+  "introSkip",
+  "introStart",
+  "introPlanTitle",
+  "introPlanText",
+  "introStepsTitle",
+  "introStepsText",
+  "introChartsTitle",
+  "introChartsText",
+  "introCounterTitle",
+  "introCounterText",
 ] as const;
 export type TranslationKey = (typeof TRANSLATION_KEYS)[number];

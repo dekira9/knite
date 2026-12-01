@@ -21,10 +21,8 @@ const MeasurementScreen = observer(() => {
       measurement_system: system,
       language: onboardingState.language,
     });
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Main' }],
-    });
+    // Short "what the app does" slides; they go on to Main.
+    navigation.navigate('Intro' as never);
   };
 
   return (

@@ -68,7 +68,7 @@ Grep the symbol or key first. Open **only** the files listed for your task.
 | Set from Supabase | `setRaglanData` (Object.assign) |
 | AsyncStorage save/load | `persistState`, `setPersistedState` |
 | Chart option-picker styling | `screens/styles/raglan/raglanChartChromeStyles.ts` |
-| Onboarding locale/units | `state/onboardingState.ts` |
+| Onboarding locale/units | `state/onboardingState.ts`; flow Language → Measurement → Intro (what-the-app-does slides, `screens/onboarding/intro.tsx`) in `navigation/OnboardingNavigator.tsx` |
 | Main screen (planner + "continue knitting" strip) | `screens/styles/styles.tsx` (route `StylesHome`) |
 | Saved sweaters + their plan counters | `screens/styles/MyProjects.tsx`; open/label saved projects: `screens/styles/savedProjectActions.ts`; delete with counter: `deleteProjectWithCounter` in `state/knitPlanProjectSync.ts` |
 | Counter tab (standalone counters) | `navigation/CountersNavigator.tsx`, `screens/counter/CountersList.tsx` (`isStandaloneCounter`) |
