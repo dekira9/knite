@@ -404,5 +404,8 @@ export const TRANSLATION_KEYS = [
   "introChartsText",
   "introCounterTitle",
   "introCounterText",
+  "goBack",
+  "developerMode",
+  "goToOnboarding",
 ] as const;
 export type TranslationKey = (typeof TRANSLATION_KEYS)[number];

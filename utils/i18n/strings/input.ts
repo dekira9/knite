@@ -606,7 +606,7 @@ export const oversized = {
   ar: "كبير جدا",
   pt: "Muito grande",
   lt: "Perdaugai",
-  pl: "Oversized",
+  pl: "Oversize",
 };
 
 export const oversizedDescription = {
