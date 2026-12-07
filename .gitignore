@@ -55,3 +55,6 @@ tools/store/secrets/**
 !tools/store/secrets/apple.individual.json.example
 tools/store/venv/
 tools/store/credentials.json
+
+# Claude Code personal settings
+.claude/settings.local.json
