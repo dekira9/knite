@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.ilyadylko.knitapp",
-      "versionCode": 7,
+      "versionCode": 8,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icLogoRP1.png",
