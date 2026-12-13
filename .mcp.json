@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "appfollow-knite": {
+      "type": "http",
+      "url": "https://mcp.appfollow.io/mcp"
+    },
+    "amplitude": {
+      "type": "http",
+      "url": "https://mcp.amplitude.com/mcp"
+    }
+  }
+}
