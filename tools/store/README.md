@@ -82,6 +82,7 @@ python3 ios_listings.py apply <metadata.json> [--dry-run]   # name/subtitle/keyw
 python3 ios_listings.py rollback <backup.json>
 python3 play_listings.py apply <listings.json> [--dry-run]  # title/short/full, backup first
 python3 play_listings.py rollback <backup.json>
+python3 frames.py                                   # captioned screenshots: screenshots/raw -> ios/, play/
 python3 ios_screenshots.py backup [out_dir]          # download every live screenshot
 python3 ios_screenshots.py replace-ipad <frames_dir> [--version X.Y.Z] [--dry-run]
 python3 ios_screenshots.py cpp <spec.json> [--dry-run]       # Custom Product Pages (drafts)

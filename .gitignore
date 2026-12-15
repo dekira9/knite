@@ -22,8 +22,9 @@ android/build/
 android/app/build/
 android/app/.cxx/
 android/.gradle/
-ios/build/
-ios/Pods/
+
+# iOS is generated from app.json (EAS runs prebuild on macOS; Windows can't)
+/ios/
 
 # Metro
 .metro-health-check*
