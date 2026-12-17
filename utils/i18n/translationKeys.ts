@@ -407,5 +407,6 @@ export const TRANSLATION_KEYS = [
   "goBack",
   "developerMode",
   "goToOnboarding",
+  "depthNeckHintRound",
 ] as const;
 export type TranslationKey = (typeof TRANSLATION_KEYS)[number];

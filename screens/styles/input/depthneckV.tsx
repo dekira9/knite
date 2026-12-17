@@ -148,7 +148,9 @@ const DepthNeckV = () => {
         style={styles.image}
         contentFit="contain"
       />
-      <Text style={styles.title}>{i18n.t('depthNeckHint')}</Text>
+      <Text style={styles.title}>
+        {i18n.t(hasStraightNeckband(introState.style) ? 'depthNeckHintRound' : 'depthNeckHint')}
+      </Text>
 
       {isMetric ? (
         <View style={styles.inputContainer}>
