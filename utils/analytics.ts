@@ -1,3 +1,5 @@
+import { isAnalyticsOff } from '@/utils/analyticsOptOut';
+
 type EventProps = Record<string, string | number | boolean>;
 
 type IdentifyEvent = {
@@ -21,7 +23,7 @@ let started = false;
 let amplitudeApi: AmplitudeApi | null = null;
 
 function amplitude(): AmplitudeApi | null {
-  if (!apiKey) {
+  if (!apiKey || isAnalyticsOff()) {
     return null;
   }
   if (!amplitudeApi) {
