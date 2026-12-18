@@ -21,7 +21,7 @@ Find files through the docs, not by browsing: `docs/TASK_ROUTER.md` (task → fi
 
 ## Invariants (never change without a migration)
 
-- **AsyncStorage keys:** `introState`, `introSavedProjects`, `onboardingState`, `rowCounters` (standalone row counter, `state/rowCounterState.ts`). `introState` fields = `INTRO_STATE_PERSISTED_KEYS` (`state/introStatePersistedKeys.ts`); renames go through `state/introStateMigration.ts`.
+- **AsyncStorage keys:** `introState`, `introSavedProjects`, `onboardingState`, `rowCounters` (standalone row counter, `state/rowCounterState.ts`), `analyticsOptOut` (our own devices, hold the Settings title; `utils/analyticsOptOut.ts`, dev builds never send analytics). `introState` fields = `INTRO_STATE_PERSISTED_KEYS` (`state/introStatePersistedKeys.ts`); renames go through `state/introStateMigration.ts`.
 - **Paired fields** change together (`RAGLAN_VARIANT_FIELDS`).
 - **Raglan math contract:** `RaglanOutput` (`utils/raglan/types.ts`) and `utils/raglan/__tests__/goldenSample.json` change only on purpose, with the edge function redeployed.
 - **Style ids** `'regular' | 'v-neck' | 'round-neck'` are persisted in saved projects. Knit-plan sources (`rowCounters`) store the layout (`'regular' | 'v-neck'`), not the style id, plus optional `straightNeckband` for `round-neck`.

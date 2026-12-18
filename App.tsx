@@ -13,6 +13,7 @@ import MainNavigator from './navigation/MainNavigator';
 import { updateLocale } from './utils/translations';
 import { isSupportedLanguage } from './utils/i18n/supportedLanguages';
 import { initAnalytics, setAnalyticsUserProperties, track } from './utils/analytics';
+import { loadAnalyticsOptOut } from './utils/analyticsOptOut';
 import { maybePromptSoftUpdate } from './utils/appUpdateCheck';
 
 const Stack = createStackNavigator();
@@ -28,6 +29,7 @@ const App = observer(() => {
         onboardingState.loadPersistedState(),
         introState.loadPersistedState(),
         rowCounterState.loadPersistedState(),
+        loadAnalyticsOptOut(),
       ]);
       const lang = isSupportedLanguage(onboardingState.language)
         ? onboardingState.language

@@ -1009,3 +1009,23 @@ export const collarWidth = {
   pl: "Szerokość plisy dekoltu",
 };
 
+export const depthNeckHintRound = {
+  en: "Vertical distance from the jugular notch to the lowest point of the neckline",
+  ar: "المسافة العمودية من الحفرة الوداجية إلى أدنى نقطة في فتحة الرقبة",
+  bg: "Вертикално разстояние от яремната ямка до най-ниската точка на деколтето",
+  cs: "Svislá vzdálenost od hrdelní jamky k nejnižšímu bodu výstřihu",
+  fi: "Pystysuora etäisyys kaulakuopasta kaula-aukon alimpaan kohtaan",
+  fr: "Distance verticale de la fossette jugulaire au point le plus bas de l'encolure",
+  de: "Vertikaler Abstand von der Jugulargrube zum tiefsten Punkt des Ausschnitts",
+  ja: "頚切痕から襟ぐりの最下点までの垂直距離",
+  ko: "경정맥 오목에서 네크라인 최저점까지의 수직 거리",
+  lt: "Vertikalus atstumas nuo jungo duobutės iki žemiausio iškirptės taško",
+  no: "Vertikal avstand fra jugulargraven til laveste punkt på halsringningen",
+  pl: "Odległość pionowa od wcięcia szyjnego do najniższego punktu dekoltu",
+  pt: "Distância vertical da fossa jugular ao ponto mais baixo do decote",
+  ru: "Расстояние по вертикали от яремной впадины до самой нижней точки горловины",
+  sk: "Zvislá vzdialenosť od hrdelnej jamky k najnižšiemu bodu výstrihu",
+  es: "Distancia vertical desde la fosa yugular hasta el punto más bajo del escote",
+  sv: "Vertikalt avstånd från jugulargraven till halsringningens lägsta punkt",
+  tr: "Juguler çukurdan yakanın en alt noktasına dikey mesafe",
+};

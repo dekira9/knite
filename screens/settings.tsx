@@ -11,6 +11,7 @@ import { CommonActions } from '@react-navigation/native';
 import { findLanguage } from '@/utils/i18n/supportedLanguages';
 import { Colors } from '@/constants/Colors';
 import { setAnalyticsUserProperties, track } from '@/utils/analytics';
+import { isAnalyticsOptedOut, setAnalyticsOptOut } from '@/utils/analyticsOptOut';
 
 const Settings = observer(() => {
   const navigation = useNavigation();
@@ -72,6 +73,22 @@ const Settings = observer(() => {
     );
   };
 
+  // Team only, hence not translated: keeps our own phones out of the user numbers.
+  const handleAnalyticsOptOut = () => {
+    const optedOut = isAnalyticsOptedOut();
+    Alert.alert(
+      'Analytics',
+      optedOut ? 'This device is not counted.' : 'This device is counted as a user.',
+      [
+        { text: i18n.t('cancel'), style: 'cancel' },
+        {
+          text: optedOut ? 'Count it' : 'Do not count it',
+          onPress: () => void setAnalyticsOptOut(!optedOut),
+        },
+      ],
+    );
+  };
+
   const handleResetStore = () => {
     Alert.alert(
       'Reset store',
@@ -102,7 +119,9 @@ const Settings = observer(() => {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.headerRow}>
-        <Text style={styles.title}>{i18n.t('settings')}</Text>
+        <Text style={styles.title} onLongPress={handleAnalyticsOptOut}>
+          {i18n.t('settings')}
+        </Text>
         <TouchableOpacity
           onPress={handleClose}
           style={styles.closeButton}
