@@ -10,6 +10,7 @@ import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { trackMeasurementStep } from '@/utils/analytics';
 import KeyboardAvoidingScreen from '@/components/KeyboardAvoidingScreen';
+import StandardSizePicker from '@/components/StandardSizePicker';
 import {
   cmToIn,
   inToCm,
@@ -106,6 +107,11 @@ export default observer(() => {
           </View>
         )}
       </View>
+
+      <StandardSizePicker
+        step="head"
+        onApplied={() => setInchValue(cmToIn(introState.headCircumference))}
+      />
     </KeyboardAvoidingScreen>
   );
 });
