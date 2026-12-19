@@ -9,6 +9,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import onboardingState from "@/state/onboardingState";
 import { SAMPLE_MEASUREMENTS, type RaglanStyleId, usesVNeckLayout } from "@/constants/samplePresets";
+import type { StandardSize } from "@/constants/standardSizes";
 import { neckIncreasesStringForStyle } from "@/utils/neckIncreases";
 import {
   applyPersistedIntroState,
@@ -279,6 +280,16 @@ const IntroState = types
     },
     setGarmentFitFor(value: 'women' | 'men') {
       self.garmentFitFor = value;
+      this.persistState();
+    },
+    /** Fills head, neck and chest from a typical size; adult sizes also set who the garment is for. */
+    applyStandardSize(size: StandardSize) {
+      self.headCircumference = size.headCircumference;
+      self.neckCircumference = size.neckCircumference;
+      self.chestCircumference = size.chestCircumference;
+      if (size.group === 'women' || size.group === 'men') {
+        self.garmentFitFor = size.group;
+      }
       this.persistState();
     },
     setRaglanData(data: any) {
