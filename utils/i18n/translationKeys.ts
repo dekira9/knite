@@ -408,5 +408,13 @@ export const TRANSLATION_KEYS = [
   "developerMode",
   "goToOnboarding",
   "depthNeckHintRound",
+  "sizePickerLink",
+  "sizePickerTitle",
+  "sizePickerHint",
+  "sizeGroupKidsAge",
+  "sizeGroupWomen",
+  "sizeGroupMen",
+  "sizeKidsAge",
+  "sizeAppliedNote",
 ] as const;
 export type TranslationKey = (typeof TRANSLATION_KEYS)[number];

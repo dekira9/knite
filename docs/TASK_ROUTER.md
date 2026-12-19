@@ -63,6 +63,7 @@ Grep the symbol or key first. Open **only** the files listed for your task.
 | Task | Files |
 |------|-------|
 | Measurement strings, computed fields | `state/introState.ts` — grep `types.model({` |
+| "Pick a size" on head / neck / chest steps | table `constants/standardSizes.ts`, sheet `components/StandardSizePicker.tsx`, `introState.applyStandardSize` |
 | Persisted AsyncStorage keys | `state/introStatePersistedKeys.ts` |
 | Paired regular/V fields | `.cursor/rules/state.mdc`, `docs/RAGLAN_GLOSSARY.md` |
 | Set from Supabase | `setRaglanData` (Object.assign) |
