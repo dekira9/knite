@@ -1,6 +1,6 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import React, { useCallback } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, BackHandler } from 'react-native';
+import { useNavigation, useRoute, useFocusEffect, RouteProp } from '@react-navigation/native';
 import { observer } from 'mobx-react-lite';
 import { Ionicons } from '@expo/vector-icons';
 import onboardingState from '@/state/onboardingState';
@@ -22,9 +22,21 @@ const Settings = observer(() => {
   const currentLanguageInfo = findLanguage(currentLanguage);
 
   // Back to the tab Settings was opened from (it keeps its own screen stack).
-  const handleClose = () => {
-    navigation.navigate((route.params?.returnTo ?? 'Styles') as never);
-  };
+  const returnTo = route.params?.returnTo ?? 'Styles';
+  const handleClose = useCallback(() => {
+    navigation.navigate(returnTo as never);
+  }, [navigation, returnTo]);
+
+  // Android back button / gesture does the same as the close button.
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        handleClose();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [handleClose]),
+  );
 
   const handleLanguagePress = () => {
     const rootNavigation = navigation.getParent()?.getParent() || navigation.getParent() || navigation;
