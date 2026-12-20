@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { observer } from 'mobx-react-lite';
 import { Ionicons } from '@expo/vector-icons';
 import onboardingState from '@/state/onboardingState';
@@ -15,13 +15,15 @@ import { isAnalyticsOptedOut, setAnalyticsOptOut } from '@/utils/analyticsOptOut
 
 const Settings = observer(() => {
   const navigation = useNavigation();
+  const route = useRoute<RouteProp<{ Settings: { returnTo?: string } | undefined }, 'Settings'>>();
   const currentLanguage = onboardingState.language;
   const insets = useSafeAreaInsets();
 
   const currentLanguageInfo = findLanguage(currentLanguage);
 
+  // Back to the tab Settings was opened from (it keeps its own screen stack).
   const handleClose = () => {
-    navigation.navigate('Styles' as never);
+    navigation.navigate((route.params?.returnTo ?? 'Styles') as never);
   };
 
   const handleLanguagePress = () => {

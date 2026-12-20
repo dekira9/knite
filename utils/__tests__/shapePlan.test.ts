@@ -1,5 +1,6 @@
 import {
   buildShapePlan,
+  convertShapeDraft,
   distributeIncreases,
   getShapeRowInfo,
   parseShapeNumber,
@@ -131,5 +132,23 @@ describe('parseShapeNumber', () => {
     expect(parseShapeNumber(' 12,5 ')).toBe(12.5);
     expect(parseShapeNumber('')).toBeNaN();
     expect(parseShapeNumber('abc')).toBeNaN();
+  });
+});
+
+describe('convertShapeDraft', () => {
+  it('converts sizes between cm and inches', () => {
+    expect(convertShapeDraft('50', 'length', 'metric', 'imperial')).toBe('19.7');
+    expect(convertShapeDraft('10', 'length', 'imperial', 'metric')).toBe('25.4');
+  });
+
+  it('converts gauge per 10 cm to per 4 in and back', () => {
+    expect(convertShapeDraft('22', 'density', 'metric', 'imperial')).toBe('22.4');
+    expect(convertShapeDraft('22.4', 'density', 'imperial', 'metric')).toBe('22');
+  });
+
+  it('keeps empty, invalid and same-system text', () => {
+    expect(convertShapeDraft('', 'length', 'metric', 'imperial')).toBe('');
+    expect(convertShapeDraft('abc', 'length', 'metric', 'imperial')).toBe('abc');
+    expect(convertShapeDraft('12,5', 'length', 'metric', 'metric')).toBe('12,5');
   });
 });

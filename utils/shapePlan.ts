@@ -79,6 +79,30 @@ export function densitySpan(system: ShapePlanSource['measurementSystem']): numbe
   return system === 'imperial' ? 4 : 10;
 }
 
+/**
+ * Re-expresses a typed size (`length`) or gauge (`density`, per 10 cm / per 4 in)
+ * in another measurement system, rounded to one decimal. Empty or invalid text
+ * is returned as is.
+ */
+export function convertShapeDraft(
+  text: string,
+  kind: 'length' | 'density',
+  from: ShapePlanSource['measurementSystem'],
+  to: ShapePlanSource['measurementSystem'],
+): string {
+  const value = parseShapeNumber(text);
+  if (from === to || !isPositive(value)) {
+    return text;
+  }
+  const cmPerUnit = (system: ShapePlanSource['measurementSystem']) =>
+    system === 'imperial' ? 2.54 : 1;
+  const converted =
+    kind === 'length'
+      ? (value * cmPerUnit(from)) / cmPerUnit(to)
+      : (value / (densitySpan(from) * cmPerUnit(from))) * densitySpan(to) * cmPerUnit(to);
+  return String(Math.round(converted * 10) / 10);
+}
+
 function isPositive(value: number): boolean {
   return Number.isFinite(value) && value > 0;
 }

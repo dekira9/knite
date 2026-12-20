@@ -19,6 +19,7 @@ import {
 } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { observer } from 'mobx-react-lite';
 import { Ionicons } from '@expo/vector-icons';
 import i18n from '@/utils/translations';
 import rowCounterState from '@/state/rowCounterState';
@@ -28,6 +29,7 @@ import { Colors } from '@/constants/Colors';
 import { track } from '@/utils/analytics';
 import {
   buildShapePlan,
+  convertShapeDraft,
   parseShapeNumber,
   type ShapePlanError,
   type ShapePlanSource,
@@ -73,11 +75,31 @@ function draftsFrom(source: ShapePlanSource | null | undefined): Drafts {
   };
 }
 
+const LENGTH_FIELDS: FieldId[] = ['backTop', 'backBottom', 'raglanLength', 'sleeveTop', 'sleeveBottom'];
+const DENSITY_FIELDS: FieldId[] = ['stitchDensity', 'rowDensity'];
+
+/** Typed values re-expressed after the app's measurement system was switched. */
+function convertDrafts(
+  drafts: Drafts,
+  from: ShapePlanSource['measurementSystem'],
+  to: ShapePlanSource['measurementSystem'],
+): Drafts {
+  const next = { ...drafts };
+  for (const id of LENGTH_FIELDS) {
+    next[id] = convertShapeDraft(drafts[id], 'length', from, to);
+  }
+  for (const id of DENSITY_FIELDS) {
+    next[id] = convertShapeDraft(drafts[id], 'density', from, to);
+  }
+  return next;
+}
+
 /**
  * Route `ShapeCounterInput`: gauge and trapezoid sizes of the back/front and sleeve,
- * creating a `shape` row counter (or editing one, with `counterId`).
+ * creating a `shape` row counter (or editing one, with `counterId`). A new counter
+ * follows the app's measurement system live; an edited one keeps its own.
  */
-export default function ShapeCounterInputScreen() {
+function ShapeCounterInputScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const route = useRoute<RouteProp<ShapeInputRouteParams, 'ShapeCounterInput'>>();
   const counterId = route.params?.counterId;
@@ -91,6 +113,11 @@ export default function ShapeCounterInputScreen() {
   const unit = i18n.t(isMetric ? 'shapeUnitCm' : 'shapeUnitIn');
 
   const [drafts, setDrafts] = useState<Drafts>(() => draftsFrom(editing?.shapeSource));
+  const [draftsSystem, setDraftsSystem] = useState(measurementSystem);
+  if (draftsSystem !== measurementSystem) {
+    setDraftsSystem(measurementSystem);
+    setDrafts((prev) => convertDrafts(prev, draftsSystem, measurementSystem));
+  }
   const [defaultName] = useState(() =>
     i18n.t('shapeCounterDefaultName', { n: rowCounterState.counters.length + 1 }),
   );
@@ -254,6 +281,8 @@ export default function ShapeCounterInputScreen() {
     </KeyboardAvoidingView>
   );
 }
+
+export default observer(ShapeCounterInputScreen);
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },

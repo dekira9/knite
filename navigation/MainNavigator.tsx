@@ -379,6 +379,18 @@ export default observer(function MainNavigator() {
         <Tab.Screen
           name="Settings"
           component={SettingsScreen}
+          listeners={({ navigation }) => ({
+            // Remember the tab Settings was opened from: its close button returns there.
+            tabPress: (e) => {
+              const state = navigation.getState();
+              const from = state.routes[state.index]?.name;
+              if (!from || from === 'Settings') {
+                return;
+              }
+              e.preventDefault();
+              navigation.navigate('Settings', { returnTo: from });
+            },
+          })}
           options={{
             title: i18n.t('tabRegion'),
             tabBarLabel: ({ color }) => (
