@@ -19,6 +19,7 @@ import {
 } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { observer } from 'mobx-react-lite';
 import { Ionicons } from '@expo/vector-icons';
 import i18n from '@/utils/translations';
 import rowCounterState from '@/state/rowCounterState';
@@ -26,7 +27,7 @@ import { renameCounter } from '@/state/knitPlanProjectSync';
 import onboardingState from '@/state/onboardingState';
 import { Colors } from '@/constants/Colors';
 import { track } from '@/utils/analytics';
-import { parseShapeNumber } from '@/utils/shapePlan';
+import { convertShapeDraft, parseShapeNumber } from '@/utils/shapePlan';
 import {
   buildSleevePlan,
   type SleevePlanError,
@@ -70,18 +71,51 @@ function draftsFrom(
     topStitches: s(source?.topStitches),
     cuffWidth: s(source?.cuffWidth),
     length: s(source?.length),
-    // Usual straight parts: a bit below the underarm, more above the cuff.
-    straightTop: source ? String(source.straightTop) : isMetric ? '2' : '1',
-    straightBottom: source ? String(source.straightBottom) : isMetric ? '5' : '2',
+    straightTop: source ? String(source.straightTop) : defaultStraight(isMetric).top,
+    straightBottom: source ? String(source.straightBottom) : defaultStraight(isMetric).bottom,
+  };
+}
+
+/** Usual straight parts: a bit below the underarm, more above the cuff. */
+function defaultStraight(isMetric: boolean): { top: string; bottom: string } {
+  return isMetric ? { top: '2', bottom: '5' } : { top: '1', bottom: '2' };
+}
+
+/**
+ * Typed values re-expressed after the app's measurement system was switched;
+ * untouched straight-part defaults become the other system's defaults.
+ */
+function convertDrafts(
+  drafts: Drafts,
+  from: SleevePlanSource['measurementSystem'],
+  to: SleevePlanSource['measurementSystem'],
+): Drafts {
+  const length = (text: string) => convertShapeDraft(text, 'length', from, to);
+  const density = (text: string) => convertShapeDraft(text, 'density', from, to);
+  const oldDefaults = defaultStraight(from === 'metric');
+  const newDefaults = defaultStraight(to === 'metric');
+  return {
+    ...drafts,
+    stitchDensity: density(drafts.stitchDensity),
+    rowDensity: density(drafts.rowDensity),
+    cuffWidth: length(drafts.cuffWidth),
+    length: length(drafts.length),
+    straightTop:
+      drafts.straightTop === oldDefaults.top ? newDefaults.top : length(drafts.straightTop),
+    straightBottom:
+      drafts.straightBottom === oldDefaults.bottom
+        ? newDefaults.bottom
+        : length(drafts.straightBottom),
   };
 }
 
 /**
  * Route `SleeveCounterInput`: gauge, sleeve stitches at the underarm, cuff and
  * length; creates a `steps` counter with the decreases spread along the sleeve
- * (or edits one, with `counterId`).
+ * (or edits one, with `counterId`). A new counter follows the app's measurement
+ * system live; an edited one keeps its own.
  */
-export default function SleeveCounterInputScreen() {
+function SleeveCounterInputScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const route = useRoute<RouteProp<SleeveInputRouteParams, 'SleeveCounterInput'>>();
   const counterId = route.params?.counterId;
@@ -97,6 +131,11 @@ export default function SleeveCounterInputScreen() {
   const [drafts, setDrafts] = useState<Drafts>(() =>
     draftsFrom(editing?.sleeveSource, isMetric),
   );
+  const [draftsSystem, setDraftsSystem] = useState(measurementSystem);
+  if (draftsSystem !== measurementSystem) {
+    setDraftsSystem(measurementSystem);
+    setDrafts((prev) => convertDrafts(prev, draftsSystem, measurementSystem));
+  }
   const [defaultName] = useState(() =>
     i18n.t('sleeveCounterDefaultName', { n: rowCounterState.counters.length + 1 }),
   );
@@ -242,6 +281,8 @@ export default function SleeveCounterInputScreen() {
     </KeyboardAvoidingView>
   );
 }
+
+export default observer(SleeveCounterInputScreen);
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
